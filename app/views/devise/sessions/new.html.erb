@@ -1,36 +1,44 @@
+<% content_for :title, "Log in — Thomas IT Helpdesk" %>
 <div class="login-container">
-  <div class="login-form card p-4 shadow-lg">
-    <div class="text-center mb-4">
-      <i class="fas fa-headset fa-3x brand mb-3"></i>
-      <h2 class="brand mb-1">Thomas IT Helpdesk</h2>
-      <p class="text-muted mb-0">Sign In</p>
-    </div>
-
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name), local: true, html: { class: "text-center" }) do |f| %>
-      <div class="form-group mb-4">
-        <%= f.label :email, "Email", class: "form-label fw-bold text-center d-block" %>
-        <%= f.email_field :email, class: "form-control form-control-lg text-center mt-2",
-                          placeholder: "you@company.com", required: true, autofocus: true, autocomplete: "email" %>
-      </div>
-
-      <div class="form-group mb-4">
-        <%= f.label :password, "Password", class: "form-label fw-bold text-center d-block" %>
-        <%= f.password_field :password, class: "form-control form-control-lg text-center mt-2",
-                             placeholder: "••••••••", required: true, autocomplete: "current-password" %>
-      </div>
-
-      <% if devise_mapping.rememberable? %>
-        <div class="form-group mb-4">
-          <%= f.check_box :remember_me %>
-          <%= f.label :remember_me %>
+  <div class="login-form">
+    <div class="auth-card card">
+      <div class="card-body p-4 p-sm-5">
+        <div class="text-center mb-4">
+          <span class="auth-icon"><i class="fa-solid fa-headset"></i></span>
+          <h1 class="h4 fw-bold mb-1">Welcome back</h1>
+          <p class="text-muted small mb-0">Log in to the Thomas IT Helpdesk</p>
         </div>
-      <% end %>
 
-      <%= f.submit "Log In", class: "btn btn-primary btn-lg w-100 py-3 fw-bold" %>
-    <% end %>
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name), local: true) do |f| %>
+          <div class="mb-3">
+            <%= f.label :email, "Email", class: "form-label fw-semibold small" %>
+            <%= f.email_field :email, class: "form-control",
+                              placeholder: "you@company.com", required: true, autofocus: true, autocomplete: "email" %>
+          </div>
 
-    <div class="mt-3 text-center">
-      <%= link_to "Forgot your password?", new_password_path(resource_name) %>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-baseline">
+              <%= f.label :password, "Password", class: "form-label fw-semibold small" %>
+              <%= link_to "Forgot your password?", new_password_path(resource_name), class: "small text-decoration-none" %>
+            </div>
+            <%= f.password_field :password, class: "form-control",
+                                 placeholder: "••••••••", required: true, autocomplete: "current-password" %>
+          </div>
+
+          <% if devise_mapping.rememberable? %>
+            <div class="form-check mb-4">
+              <%= f.check_box :remember_me, class: "form-check-input" %>
+              <%= f.label :remember_me, class: "form-check-label small" %>
+            </div>
+          <% end %>
+
+          <%= f.submit "Log In", class: "btn btn-primary w-100 py-2" %>
+        <% end %>
+      </div>
     </div>
+
+    <p class="text-center small text-muted mt-4 mb-0">
+      New to Thomas IT? <%= link_to "Create an account", new_user_registration_path, class: "fw-semibold text-decoration-none" %>
+    </p>
   </div>
 </div>

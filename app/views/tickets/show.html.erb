@@ -1,151 +1,230 @@
 <% content_for :title, "#{@ticket.title} — Thomas IT Helpdesk" %>
+<% staff = current_user.agent? || current_user.admin? %>
 
-<div class="container py-4" style="max-width: 760px;">
-  <%= link_to "← Back to tickets", tickets_path, class: "text-decoration-none small text-muted" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Tickets", tickets_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">#<%= @ticket.id %></li>
+    </ol>
+  </nav>
 
-  <div class="card p-4 my-3">
-    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-      <h1 class="h3 mb-0"><%= @ticket.title %></h1>
-      <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-2"><%= @ticket.title %></h1>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
         <span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= @ticket.status.humanize %></span>
-        <span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %></span>
+        <span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %> priority</span>
+        <% if @ticket.overdue? %>
+          <span class="badge bg-danger-subtle text-danger-emphasis"><i class="fa-solid fa-clock me-1"></i>Overdue</span>
+        <% end %>
       </div>
     </div>
-
-    <p class="text-muted small mb-3">
-      <%= @ticket.category&.humanize || "Uncategorized" %>
-      &middot; Submitted by <%= @ticket.user&.email || "unknown" %>
-      &middot; <%= @ticket.assignee ? "Assigned to #{@ticket.assignee.email}" : "Not assigned yet" %>
-      &middot; <%= time_ago_in_words(@ticket.created_at) %> ago
-      <% if @ticket.resolved_at %>
-        &middot; Resolved <%= time_ago_in_words(@ticket.resolved_at) %> ago
-      <% end %>
-    </p>
-
-    <% if @ticket.description.present? %>
-      <div class="mb-3"><%= simple_format(@ticket.description) %></div>
-    <% end %>
-
-    <% if @ticket.attachments.attached? %>
-      <div class="mb-3">
-        <h2 class="h6 mb-2">Attachments</h2>
-        <ul class="list-unstyled small mb-0">
-          <% @ticket.attachments.each do |attachment| %>
-            <li>
-              <i class="fa-solid fa-paperclip text-muted"></i>
-              <%= link_to attachment.filename.to_s, ticket_attachment_path(@ticket, attachment) %>
-              <span class="text-muted">(<%= number_to_human_size(attachment.byte_size) %>)</span>
-            </li>
-          <% end %>
-        </ul>
-      </div>
-    <% end %>
-
     <div class="d-flex gap-2">
       <% if policy(@ticket).update? %>
-        <%= link_to "Edit", edit_ticket_path(@ticket), class: "btn btn-outline-secondary btn-sm" %>
+        <%= link_to edit_ticket_path(@ticket), class: "btn btn-outline-secondary btn-sm" do %>
+          <i class="fa-solid fa-pen me-1"></i> Edit
+        <% end %>
       <% end %>
       <% if policy(@ticket).destroy? %>
-        <%= button_to "Delete", ticket_path(@ticket), method: :delete, class: "btn btn-outline-danger btn-sm",
-                      data: { turbo_confirm: "Are you sure?" } %>
+        <%= button_to ticket_path(@ticket), method: :delete, class: "btn btn-outline-danger btn-sm",
+                      data: { turbo_confirm: "Delete this ticket? This can't be undone." } do %>
+          <i class="fa-solid fa-trash me-1"></i> Delete
+        <% end %>
       <% end %>
     </div>
   </div>
 
-  <% if policy(@ticket).rate? %>
-    <div class="card p-3 mb-3 border-primary">
-      <h2 class="h6 mb-2">How did we do?</h2>
-      <%= form_with url: ticket_satisfaction_path(@ticket), method: :patch do |f| %>
-        <div class="btn-group mb-2" role="group" aria-label="Satisfaction rating">
-          <% (1..5).each do |n| %>
-            <input type="radio" class="btn-check" name="ticket[satisfaction_rating]" id="rating_<%= n %>" value="<%= n %>" required>
-            <label class="btn btn-outline-primary" for="rating_<%= n %>"><%= n %></label>
+  <div class="row g-4">
+    <%# ---------- Main column: request + conversation ---------- %>
+    <div class="col-lg-8 order-2 order-lg-1">
+      <div class="card dash-card mb-4">
+        <div class="card-body p-4">
+          <div class="thread-meta mb-3">
+            <span class="avatar"><%= (@ticket.user&.email || "?").first.upcase %></span>
+            <div>
+              <div class="fw-semibold"><%= @ticket.user&.email || "unknown" %></div>
+              <div class="small text-muted">opened this ticket <%= time_ago_in_words(@ticket.created_at) %> ago</div>
+            </div>
+          </div>
+          <% if @ticket.description.present? %>
+            <div class="ticket-body"><%= simple_format(@ticket.description) %></div>
+          <% else %>
+            <p class="text-muted fst-italic mb-0">No description provided.</p>
+          <% end %>
+
+          <% if @ticket.attachments.attached? %>
+            <div class="mt-4">
+              <h2 class="h6 fw-semibold mb-2">Attachments</h2>
+              <div class="d-flex flex-wrap gap-2">
+                <% @ticket.attachments.each do |attachment| %>
+                  <%= link_to ticket_attachment_path(@ticket, attachment), class: "attachment-chip" do %>
+                    <i class="fa-solid fa-paperclip"></i>
+                    <span><%= attachment.filename %></span>
+                    <span class="text-muted">(<%= number_to_human_size(attachment.byte_size) %>)</span>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
           <% end %>
         </div>
-        <div class="form-group mb-2">
-          <%= text_area_tag "ticket[satisfaction_comment]", nil, class: "form-control", rows: 2, placeholder: "Anything you'd like to add? (optional)" %>
-        </div>
-        <%= submit_tag "Submit feedback", class: "btn btn-primary btn-sm" %>
-      <% end %>
-    </div>
-  <% elsif @ticket.satisfaction_rating.present? %>
-    <div class="card p-3 mb-3 bg-light">
-      <span class="small text-muted">Your rating: <strong><%= @ticket.satisfaction_rating %>/5</strong></span>
-      <% if @ticket.satisfaction_comment.present? %>
-        <p class="mb-0 mt-1"><%= @ticket.satisfaction_comment %></p>
-      <% end %>
-    </div>
-  <% end %>
-
-  <% if @time_entries %>
-    <%# Staff only (see TicketsController#show) - clients never see logged time. %>
-    <div class="card p-3 mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h6 mb-0"><i class="fas fa-stopwatch text-muted me-1"></i> Time spent</h2>
-        <strong><%= TimeEntry.format_minutes(@time_entries.sum(&:minutes)) %></strong>
       </div>
-      <% if @time_entries.any? %>
-        <ul class="list-unstyled small mb-2">
-          <% @time_entries.each do |entry| %>
-            <li class="d-flex align-items-center gap-2 py-1 border-bottom">
-              <span class="fw-semibold" style="min-width: 4.5rem;"><%= TimeEntry.format_minutes(entry.minutes) %></span>
-              <span class="text-muted"><%= entry.user.email %> · <%= entry.worked_on.strftime("%b %-d") %></span>
-              <span class="flex-grow-1"><%= entry.note %></span>
-              <% if entry.user == current_user || current_user.admin? %>
-                <%= button_to "Remove", ticket_time_entry_path(@ticket, entry), method: :delete, class: "btn btn-link btn-sm text-danger p-0", form: { data: { turbo_confirm: "Remove this time entry?" } } %>
+
+      <h2 class="h6 fw-semibold text-uppercase text-muted small mb-3">
+        Conversation <span class="fw-normal">(<%= @comments.size %>)</span>
+      </h2>
+
+      <% @comments.each do |comment| %>
+        <div class="card dash-card mb-3 <%= "comment--internal" if comment.internal? %>">
+          <div class="card-body">
+            <div class="thread-meta mb-2">
+              <span class="avatar <%= "avatar--staff" if comment.user.agent? || comment.user.admin? %>"><%= comment.user.email.first.upcase %></span>
+              <div class="flex-grow-1">
+                <span class="fw-semibold"><%= comment.user.email %></span>
+                <% if comment.user.agent? || comment.user.admin? %>
+                  <span class="badge bg-light text-secondary border ms-1">Support team</span>
+                <% end %>
+                <% if comment.internal? %>
+                  <span class="badge bg-warning text-dark ms-1"><i class="fa-solid fa-lock me-1"></i>Internal</span>
+                <% end %>
+                <div class="small text-muted"><%= time_ago_in_words(comment.created_at) %> ago</div>
+              </div>
+            </div>
+            <div class="ticket-body"><%= simple_format(comment.body) %></div>
+          </div>
+        </div>
+      <% end %>
+      <% if @comments.empty? %>
+        <p class="text-muted small">No comments yet.</p>
+      <% end %>
+
+      <div class="card dash-card mt-3">
+        <div class="card-body">
+          <%= form_with model: [ @ticket, @comment ] do |f| %>
+            <%= f.label :body, "Add a comment", class: "form-label fw-semibold" %>
+            <%= f.text_area :body, class: "form-control mb-3", rows: 4, required: true,
+                            placeholder: staff ? "Reply to the client, or add an internal note…" : "Add details or reply to the support team…" %>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <% if staff %>
+                <div class="form-check mb-0">
+                  <%= f.check_box :internal, class: "form-check-input" %>
+                  <%= f.label :internal, "Internal note (hidden from requester)", class: "form-check-label small" %>
+                </div>
+              <% else %>
+                <span></span>
               <% end %>
-            </li>
+              <%= f.submit "Post comment", class: "btn btn-primary btn-sm px-3" %>
+            </div>
           <% end %>
-        </ul>
+        </div>
+      </div>
+    </div>
+
+    <%# ---------- Sidebar: details, rating, time ---------- %>
+    <div class="col-lg-4 order-1 order-lg-2">
+      <div class="card dash-card mb-4">
+        <div class="card-header"><h2 class="h6 fw-semibold mb-0">Details</h2></div>
+        <dl class="detail-list mb-0">
+          <dt>Status</dt>
+          <dd><span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= @ticket.status.humanize %></span></dd>
+          <dt>Priority</dt>
+          <dd><span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %></span></dd>
+          <dt>Category</dt>
+          <dd><%= @ticket.category&.humanize || content_tag(:span, "Uncategorized", class: "text-muted") %></dd>
+          <dt>Requester</dt>
+          <dd class="text-break">
+            <%= @ticket.user&.email || "unknown" %>
+            <% if (org = @ticket.user&.organization&.name.presence) %><div class="small text-muted"><%= org %></div><% end %>
+          </dd>
+          <dt>Assignee</dt>
+          <dd class="text-break"><%= @ticket.assignee&.email || content_tag(:span, "Not assigned yet", class: "text-muted fst-italic") %></dd>
+          <dt>Opened</dt>
+          <dd><span title="<%= l(@ticket.created_at, format: :long) %>"><%= time_ago_in_words(@ticket.created_at) %> ago</span></dd>
+          <% if @ticket.due_at && !@ticket.resolved_at %>
+            <dt>Respond by</dt>
+            <dd class="<%= "text-danger fw-semibold" if @ticket.overdue? %>">
+              <%= @ticket.due_at.past? ? "Overdue by #{time_ago_in_words(@ticket.due_at)}" : "Within #{distance_of_time_in_words_to_now(@ticket.due_at)}" %>
+            </dd>
+          <% end %>
+          <% if @ticket.resolved_at %>
+            <dt>Resolved</dt>
+            <dd><%= time_ago_in_words(@ticket.resolved_at) %> ago</dd>
+          <% end %>
+        </dl>
+      </div>
+
+      <% if policy(@ticket).rate? %>
+        <div class="card dash-card border-primary-subtle mb-4">
+          <div class="card-body">
+            <h2 class="h6 fw-semibold mb-1">How did we do?</h2>
+            <p class="small text-muted mb-3">Rate how this ticket was handled, from 1 (poor) to 5 (great).</p>
+            <%= form_with url: ticket_satisfaction_path(@ticket), method: :patch do |f| %>
+              <div class="btn-group w-100 mb-2" role="group" aria-label="Satisfaction rating">
+                <% (1..5).each do |n| %>
+                  <input type="radio" class="btn-check" name="ticket[satisfaction_rating]" id="rating_<%= n %>" value="<%= n %>" required>
+                  <label class="btn btn-outline-primary" for="rating_<%= n %>"><%= n %></label>
+                <% end %>
+              </div>
+              <%= text_area_tag "ticket[satisfaction_comment]", nil, class: "form-control form-control-sm mb-2", rows: 2, placeholder: "Anything you'd like to add? (optional)" %>
+              <%= submit_tag "Submit feedback", class: "btn btn-primary btn-sm w-100" %>
+            <% end %>
+          </div>
+        </div>
+      <% elsif @ticket.satisfaction_rating.present? %>
+        <div class="card dash-card mb-4">
+          <div class="card-body">
+            <div class="small text-muted mb-1">Your rating</div>
+            <div class="rating-stars" aria-label="<%= @ticket.satisfaction_rating %> out of 5">
+              <% (1..5).each do |n| %><i class="fa-<%= n <= @ticket.satisfaction_rating ? "solid" : "regular" %> fa-star"></i><% end %>
+              <strong class="ms-1"><%= @ticket.satisfaction_rating %>/5</strong>
+            </div>
+            <% if @ticket.satisfaction_comment.present? %>
+              <p class="mb-0 mt-2 small"><%= @ticket.satisfaction_comment %></p>
+            <% end %>
+          </div>
+        </div>
       <% end %>
-      <%= form_with model: [ @ticket, TimeEntry.new ], class: "row g-2 align-items-end" do |f| %>
-        <div class="col-4 col-md-3">
-          <%= f.label :minutes, "Minutes", class: "form-label small mb-1" %>
-          <%= f.number_field :minutes, class: "form-control form-control-sm", min: 1, max: 1440, step: 1, required: true, placeholder: "30" %>
-        </div>
-        <div class="col-8 col-md-6">
-          <%= f.label :note, "What you did (optional)", class: "form-label small mb-1" %>
-          <%= f.text_field :note, class: "form-control form-control-sm", maxlength: 200 %>
-        </div>
-        <div class="col-12 col-md-3">
-          <%= f.submit "Log time", class: "btn btn-outline-primary btn-sm w-100" %>
+
+      <% if @time_entries %>
+        <%# Staff only (see TicketsController#show) - clients never see logged time. %>
+        <div class="card dash-card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-stopwatch text-muted me-1"></i> Time spent</h2>
+            <strong><%= TimeEntry.format_minutes(@time_entries.sum(&:minutes)) %></strong>
+          </div>
+          <div class="card-body">
+            <% if @time_entries.any? %>
+              <ul class="list-unstyled small mb-3">
+                <% @time_entries.each do |entry| %>
+                  <li class="py-2 border-bottom">
+                    <div class="d-flex justify-content-between">
+                      <span class="fw-semibold"><%= TimeEntry.format_minutes(entry.minutes) %></span>
+                      <% if entry.user == current_user || current_user.admin? %>
+                        <%= button_to "Remove", ticket_time_entry_path(@ticket, entry), method: :delete, class: "btn btn-link btn-sm text-danger p-0", form: { data: { turbo_confirm: "Remove this time entry?" } } %>
+                      <% end %>
+                    </div>
+                    <div class="text-muted"><%= entry.user.email %> · <%= entry.worked_on.strftime("%b %-d") %></div>
+                    <% if entry.note.present? %><div><%= entry.note %></div><% end %>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+            <%= form_with model: [ @ticket, TimeEntry.new ], class: "row g-2" do |f| %>
+              <div class="col-4">
+                <%= f.label :minutes, "Minutes", class: "form-label small mb-1" %>
+                <%= f.number_field :minutes, class: "form-control form-control-sm", min: 1, max: 1440, step: 1, required: true, placeholder: "30" %>
+              </div>
+              <div class="col-8">
+                <%= f.label :note, "What you did (optional)", class: "form-label small mb-1" %>
+                <%= f.text_field :note, class: "form-control form-control-sm", maxlength: 200 %>
+              </div>
+              <div class="col-12">
+                <%= f.submit "Log time", class: "btn btn-outline-primary btn-sm w-100" %>
+              </div>
+            <% end %>
+          </div>
         </div>
       <% end %>
     </div>
-  <% end %>
-
-  <h2 class="h5 mb-3">Comments</h2>
-  <% @comments.each do |comment| %>
-    <div class="card p-3 mb-2">
-      <div class="small text-muted mb-1">
-        <strong><%= comment.user.email %></strong>
-        &middot; <%= time_ago_in_words(comment.created_at) %> ago
-        <% if comment.internal? %>
-          &middot; <span class="badge bg-warning text-dark">Internal</span>
-        <% end %>
-      </div>
-      <div><%= simple_format(comment.body) %></div>
-    </div>
-  <% end %>
-  <% if @comments.empty? %>
-    <p class="text-muted">No comments yet.</p>
-  <% end %>
-
-  <div class="card p-3 mt-3">
-    <%= form_with model: [ @ticket, @comment ] do |f| %>
-      <div class="form-group mb-2">
-        <%= f.label :body, "Add a comment", class: "form-label" %>
-        <%= f.text_area :body, class: "form-control", rows: 3, required: true %>
-      </div>
-
-      <% if current_user.agent? || current_user.admin? %>
-        <div class="form-check mb-2">
-          <%= f.check_box :internal, class: "form-check-input" %>
-          <%= f.label :internal, "Internal note (hidden from requester)", class: "form-check-label" %>
-        </div>
-      <% end %>
-
-      <%= f.submit "Post comment", class: "btn btn-primary btn-sm" %>
-    <% end %>
   </div>
 </div>

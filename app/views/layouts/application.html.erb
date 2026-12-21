@@ -67,6 +67,10 @@
       .navbar-brand {
         letter-spacing: -0.01em;
       }
+      .navbar-dark .nav-link.active {
+        color: #fff;
+        box-shadow: inset 0 -2px 0 var(--brand);
+      }
 
       .card {
         border: 1px solid #e5e7eb;
@@ -92,39 +96,51 @@
   </head>
 
   <body>
+    <%# navbar-expand-lg + a collapse: below 992px the links fold into a
+        hamburger menu. Without the collapse, Bootstrap stacks .navbar-nav
+        vertically at that width and the header became a tall column of
+        buttons. %>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-2">
       <div class="container-fluid">
-        <a class="navbar-brand fw-bold fs-3 me-auto brand" href="<%= root_path %>">
+        <a class="navbar-brand fw-bold fs-4 brand" href="<%= root_path %>">
           Thomas IT Helpdesk
         </a>
-        <div class="navbar-nav ms-auto">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
           <% if user_signed_in? %>
-            <span class="navbar-text me-3 text-light small">
-              Welcome, <%= current_user.email %> (<%= current_user.role&.humanize || "Employee" %>)!
-            </span>
-            <%# The only other route to the ticket form was a button on the
-                Tickets page, which itself had no link anywhere - a signed-in
-                user had no visible way to file a ticket at all. %>
-            <%= link_to "Open a Ticket", new_ticket_path, class: "btn btn-primary btn-sm px-4 me-2" %>
-            <%= link_to "Tickets", tickets_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
-            <%= link_to "Dashboard", dashboard_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
-            <% if current_user.agent? || current_user.admin? %>
-              <%= link_to "Leads", leads_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
-            <% end %>
-            <% if current_user.admin? %>
-              <%= link_to "Users", admin_users_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
-            <% end %>
-            <% if current_user.client? %>
-              <%= link_to "Billing", billing_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
-              <% if current_user.org_owner? %>
-                <%= link_to "Team", team_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
+            <ul class="navbar-nav me-auto ms-lg-3">
+              <% nav_items = [ [ "Tickets", tickets_path ], [ "Dashboard", dashboard_path ] ]
+                 nav_items << [ "Leads", leads_path ] if current_user.agent? || current_user.admin?
+                 nav_items << [ "Users", admin_users_path ] if current_user.admin?
+                 if current_user.client?
+                   nav_items << [ "Billing", billing_path ]
+                   nav_items << [ "Team", team_path ] if current_user.org_owner?
+                 end %>
+              <% nav_items.each do |label, path| %>
+                <li class="nav-item">
+                  <%= link_to label, path, class: "nav-link#{" active" if current_page?(path)}",
+                                           "aria-current": (current_page?(path) ? "page" : nil) %>
+                </li>
               <% end %>
-            <% end %>
-            <%= link_to "Account", edit_user_registration_path, class: "btn btn-outline-light btn-sm px-4 me-2" %>
-            <%= button_to "Log Out", destroy_user_session_path, method: :delete, class: "btn btn-primary btn-sm px-4" %>
+            </ul>
+            <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-2 mt-lg-0">
+              <%# Keeps the "Welcome, <email>" text system tests wait on. %>
+              <span class="navbar-text small text-light opacity-75 me-lg-2">
+                Welcome, <%= current_user.email %> (<%= current_user.role&.humanize || "Employee" %>)!
+              </span>
+              <%= link_to "Open a Ticket", new_ticket_path, class: "btn btn-primary btn-sm px-3" %>
+              <%= link_to "Account", edit_user_registration_path, class: "btn btn-outline-light btn-sm px-3" %>
+              <%= button_to "Log Out", destroy_user_session_path, method: :delete,
+                            class: "btn btn-outline-light btn-sm px-3 w-100", form: { class: "d-grid d-lg-inline" } %>
+            </div>
           <% else %>
-            <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-outline-light px-4 py-2 me-2" %>
-            <%= link_to "Log In", new_user_session_path, class: "btn btn-primary px-4 py-2" %>
+            <div class="d-flex gap-2 ms-auto mt-2 mt-lg-0">
+              <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-outline-light px-4" %>
+              <%= link_to "Log In", new_user_session_path, class: "btn btn-primary px-4" %>
+            </div>
           <% end %>
         </div>
       </div>
@@ -187,21 +203,37 @@
 
     <%# Public links on every page, so search engines (and people) can
         reach the service pages from anywhere on the site. %>
-    <footer class="bg-dark text-light py-4 mt-5">
-      <div class="container d-flex flex-wrap justify-content-between gap-3 small">
-        <div>
-          <strong>Thomas Information Technology</strong><br>
-          <span class="text-secondary">Managed IT help desk<%= ServicePage.area_suffix %></span>
+    <footer class="site-footer mt-5">
+      <div class="container-xxl px-3 px-md-4 py-5">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="fw-bold fs-5 text-white mb-2"><i class="fa-solid fa-headset brand me-2"></i>Thomas Information Technology</div>
+            <p class="small mb-0">Managed IT help desk<%= ServicePage.area_suffix %>. Fast, friendly support for the people and tech that run your business.</p>
+          </div>
+          <div class="col-6 col-md-4">
+            <h2 class="footer-heading">Services</h2>
+            <ul class="list-unstyled small mb-0">
+              <li><%= link_to "All services", services_path %></li>
+              <% ServicePage::ALL.each do |service| %>
+                <li><%= link_to service.name, service_path(service.slug) %></li>
+              <% end %>
+            </ul>
+          </div>
+          <div class="col-6 col-md-4">
+            <h2 class="footer-heading">Company</h2>
+            <ul class="list-unstyled small mb-0">
+              <li><%= link_to "Help Center", articles_path %></li>
+              <li><%= link_to "Plans & pricing", root_path(anchor: "plans") %></li>
+              <li><%= link_to "Contact us", root_path(anchor: "contact") %></li>
+              <% unless user_signed_in? %>
+                <li><%= link_to "Log in", new_user_session_path %></li>
+              <% end %>
+            </ul>
+          </div>
         </div>
-        <ul class="list-inline mb-0">
-          <li class="list-inline-item"><%= link_to "Services", services_path, class: "link-light" %></li>
-          <% ServicePage::ALL.each do |service| %>
-            <li class="list-inline-item"><%= link_to service.name, service_path(service.slug), class: "link-light" %></li>
-          <% end %>
-          <li class="list-inline-item"><%= link_to "Help Center", articles_path, class: "link-light" %></li>
-          <li class="list-inline-item"><%= link_to "Plans", root_path(anchor: "plans"), class: "link-light" %></li>
-          <li class="list-inline-item"><%= link_to "Contact", root_path(anchor: "contact"), class: "link-light" %></li>
-        </ul>
+        <div class="footer-bottom small mt-4 pt-4">
+          &copy; <%= Date.current.year %> Thomas Information Technology. All rights reserved.
+        </div>
       </div>
     </footer>
 
