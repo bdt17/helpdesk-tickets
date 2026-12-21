@@ -1,69 +1,88 @@
-<div class="container-fluid p-4">
-  <h1 class="mb-4"><%= current_user.agent? || current_user.admin? ? "Team Dashboard" : "My Dashboard" %></h1>
+<% staff = current_user.agent? || current_user.admin? %>
+<% content_for :title, "Dashboard — Thomas IT Helpdesk" %>
 
-  <div class="row g-3 mb-4">
-    <div class="col-md-3">
-      <div class="card text-white bg-primary h-100">
-        <div class="card-body">
-          <h6 class="card-title">Total Tickets</h6>
-          <h2 class="fw-bold mb-0"><%= @total %></h2>
-        </div>
-      </div>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1"><%= staff ? "Team Dashboard" : "My Dashboard" %></h1>
+      <p class="text-muted mb-0 small"><%= Time.current.strftime("%A, %B %-d") %> &middot; overview of <%= staff ? "all client tickets" : "your tickets" %></p>
     </div>
-    <div class="col-md-3">
-      <div class="card text-dark bg-warning h-100">
-        <div class="card-body">
-          <h6 class="card-title">Open</h6>
-          <h2 class="fw-bold mb-0"><%= @by_status["open"] || 0 %></h2>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-danger h-100">
-        <div class="card-body">
-          <h6 class="card-title">Overdue</h6>
-          <h2 class="fw-bold mb-0"><%= @overdue.size %></h2>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-success h-100">
-        <div class="card-body">
-          <h6 class="card-title">Resolved</h6>
-          <h2 class="fw-bold mb-0"><%= @by_status["resolved"] || 0 %></h2>
-        </div>
-      </div>
+    <div class="d-flex gap-2">
+      <%= link_to tickets_path, class: "btn btn-outline-secondary btn-sm" do %>
+        <i class="fa-solid fa-list me-1"></i> All tickets
+      <% end %>
+      <%= link_to new_ticket_path, class: "btn btn-primary btn-sm" do %>
+        <i class="fa-solid fa-plus me-1"></i> New ticket
+      <% end %>
     </div>
   </div>
 
-  <% if @unassigned_count %>
-    <p class="text-muted">
-      <strong><%= @unassigned_count %></strong> unassigned open ticket<%= "s" unless @unassigned_count == 1 %>.
-    </p>
+  <%# Stat tiles. Each links to the ticket list it summarizes. %>
+  <% tiles = [
+       { label: "Total Tickets", value: @total, icon: "fa-ticket", tone: "brand",
+         link: tickets_path, sub: "all time" },
+       { label: "Open", value: @open_count, icon: "fa-folder-open", tone: "warning",
+         link: tickets_path(status: "unresolved"),
+         sub: staff ? "#{@unassigned_count} unassigned" : "#{@by_status["in_progress"] || 0} in progress" },
+       { label: "Overdue", value: @overdue.size, icon: "fa-clock", tone: "danger",
+         link: "#overdue", sub: @overdue.any? ? "past response deadline" : "all on schedule" },
+       { label: "Resolved", value: @by_status["resolved"] || 0, icon: "fa-circle-check", tone: "success",
+         link: tickets_path(status: "resolved"), sub: "#{@by_status["closed"] || 0} closed" }
+     ] %>
+  <div class="row g-3 mb-4">
+    <% tiles.each do |tile| %>
+      <div class="col-6 col-xl-3">
+        <a href="<%= tile[:link] %>" class="stat-tile stat-tile--<%= tile[:tone] %> card h-100 text-decoration-none">
+          <div class="card-body d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="stat-tile__label"><%= tile[:label] %></div>
+              <div class="stat-tile__value"><%= tile[:value] %></div>
+              <div class="stat-tile__sub"><%= tile[:sub] %></div>
+            </div>
+            <span class="stat-tile__icon"><i class="fa-solid <%= tile[:icon] %>"></i></span>
+          </div>
+        </a>
+      </div>
+    <% end %>
+  </div>
+
+  <% if staff && @unassigned_count.to_i.positive? %>
+    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <span>
+        <i class="fa-solid fa-user-slash text-muted me-2"></i>
+        <strong><%= @unassigned_count %></strong> open ticket<%= "s" unless @unassigned_count == 1 %> waiting for an owner.
+      </span>
+      <%= link_to "Review unassigned", tickets_path(assignee_id: "none", status: "unresolved"), class: "btn btn-sm btn-outline-primary" %>
+    </div>
   <% end %>
 
   <% if @urgent&.any? %>
-    <div class="card border-danger shadow-sm mb-4">
-      <div class="card-header bg-danger text-white">
-        <h5 class="mb-0">Needs attention now (<%= @urgent.size %>)</h5>
+    <div class="card dash-card border-danger-subtle mb-4">
+      <div class="card-header bg-danger-subtle d-flex align-items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+        <h5 class="mb-0 h6 fw-semibold text-danger-emphasis">Needs attention now (<%= @urgent.size %>)</h5>
       </div>
-      <div class="card-body p-0">
-        <table class="table table-hover mb-0">
-          <thead class="table-light">
-            <tr><th>Title</th><th>Priority</th><th>Client</th><th>Assignee</th><th>Respond by</th></tr>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Ticket</th><th>Priority</th><th>Client</th><th>Assignee</th><th>Respond by</th></tr>
           </thead>
           <tbody>
             <% @urgent.each do |ticket| %>
               <tr class="<%= "table-danger" if ticket.critical? %>">
-                <td><%= link_to "##{ticket.id} #{ticket.title}", ticket_path(ticket) %></td>
+                <td>
+                  <%= link_to ticket_path(ticket), class: "fw-semibold text-decoration-none" do %>
+                    <span class="text-muted fw-normal">#<%= ticket.id %></span> <%= ticket.title %>
+                  <% end %>
+                </td>
                 <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
                 <td class="small"><%= ticket.user&.organization&.name.presence || ticket.user&.email %></td>
-                <td class="small"><%= ticket.assignee&.email || "Unassigned" %></td>
-                <td class="small">
+                <td class="small"><%= ticket.assignee&.email || content_tag(:span, "Unassigned", class: "text-muted fst-italic") %></td>
+                <td class="small text-nowrap">
                   <% if ticket.due_at.nil? %>
-                    &mdash;
+                    <span class="text-muted">&mdash;</span>
                   <% elsif ticket.due_at.past? %>
-                    <span class="text-danger fw-bold">overdue <%= time_ago_in_words(ticket.due_at) %></span>
+                    <span class="text-danger fw-semibold">overdue <%= time_ago_in_words(ticket.due_at) %></span>
                   <% else %>
                     in <%= distance_of_time_in_words_to_now(ticket.due_at) %>
                   <% end %>
@@ -77,71 +96,103 @@
   <% end %>
 
   <div class="row g-4">
-    <div class="col-lg-6">
-      <div class="card shadow-sm h-100">
-        <div class="card-header bg-white">
-          <h5 class="mb-0">Overdue Tickets</h5>
+    <div class="col-lg-7" id="overdue">
+      <div class="card dash-card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 h6 fw-semibold">Overdue Tickets</h5>
+          <% if @overdue.any? %><span class="badge rounded-pill bg-danger"><%= @overdue.size %></span><% end %>
         </div>
-        <div class="card-body p-0">
-          <% if @overdue.any? %>
-            <table class="table table-hover mb-0">
-              <thead class="table-light">
-                <tr><th>Title</th><th>Priority</th><th>Assignee</th><th>Due</th></tr>
+        <% if @overdue.any? %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr><th>Ticket</th><th>Priority</th><th>Assignee</th><th>Overdue by</th></tr>
               </thead>
               <tbody>
                 <% @overdue.each do |ticket| %>
                   <tr>
-                    <td><%= link_to ticket.title, ticket_path(ticket) %></td>
+                    <td><%= link_to ticket.title, ticket_path(ticket), class: "fw-semibold text-decoration-none" %></td>
                     <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
-                    <td><%= ticket.assignee&.email || "Unassigned" %></td>
-                    <td><%= time_ago_in_words(ticket.due_at) %> ago</td>
+                    <td class="small"><%= ticket.assignee&.email || content_tag(:span, "Unassigned", class: "text-muted fst-italic") %></td>
+                    <td class="small text-danger text-nowrap"><%= time_ago_in_words(ticket.due_at) %></td>
                   </tr>
                 <% end %>
               </tbody>
             </table>
-          <% else %>
-            <p class="text-muted p-3 mb-0">Nothing overdue right now.</p>
-          <% end %>
-        </div>
+          </div>
+        <% else %>
+          <div class="empty-state">
+            <i class="fa-regular fa-circle-check"></i>
+            <p class="fw-semibold mb-0">Nothing overdue</p>
+            <p class="small text-muted mb-0">Every open ticket is inside its response window.</p>
+          </div>
+        <% end %>
       </div>
     </div>
 
-    <div class="col-lg-6">
-      <div class="card shadow-sm h-100">
-        <div class="card-header bg-white">
-          <h5 class="mb-0">By Priority</h5>
+    <div class="col-lg-5">
+      <div class="card dash-card h-100">
+        <div class="card-header">
+          <h5 class="mb-0 h6 fw-semibold">Open Tickets by Priority</h5>
         </div>
         <div class="card-body">
-          <% Ticket.priorities.keys.each do |priority| %>
-            <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
-              <span class="fw-semibold"><%= priority.humanize %></span>
-              <span class="badge bg-primary px-3 py-2"><%= @by_priority[priority] || 0 %></span>
-            </div>
+          <% max = [ @by_priority.values.max.to_i, 1 ].max %>
+          <% Ticket.priorities.keys.reverse_each do |priority| %>
+            <% count = @by_priority[priority] || 0 %>
+            <%= link_to tickets_path(priority: priority, status: "unresolved"), class: "priority-row text-decoration-none" do %>
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="fw-semibold text-body"><%= priority.humanize %></span>
+                <span class="text-muted"><%= count %></span>
+              </div>
+              <div class="progress" role="progressbar" aria-label="<%= priority.humanize %> priority" aria-valuenow="<%= count %>" aria-valuemin="0" aria-valuemax="<%= max %>">
+                <div class="progress-bar priority-bar--<%= priority %>" style="width: <%= (count * 100.0 / max).round %>%"></div>
+              </div>
+            <% end %>
           <% end %>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="card shadow-sm mt-4">
-    <div class="card-header bg-white">
-      <h5 class="mb-0">Recent Tickets</h5>
+  <div class="card dash-card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 h6 fw-semibold">Recent Tickets</h5>
+      <%= link_to "View all", tickets_path, class: "small text-decoration-none" %>
     </div>
-    <div class="card-body p-0">
-      <table class="table table-hover mb-0">
-        <thead class="table-light">
-          <tr><th>Title</th><th>Status</th><th>Created</th></tr>
-        </thead>
-        <tbody>
-          <% @recent.each do |ticket| %>
+    <% if @recent.any? %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
             <tr>
-              <td><%= link_to ticket.title, ticket_path(ticket) %></td>
-              <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket.status.humanize %></span></td>
-              <td class="text-muted small"><%= time_ago_in_words(ticket.created_at) %> ago</td>
+              <th>Ticket</th>
+              <% if staff %><th>Filed by</th><% end %>
+              <th>Priority</th><th>Status</th><th class="text-end">Created</th>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            <% @recent.each do |ticket| %>
+              <tr>
+                <td>
+                  <%= link_to ticket_path(ticket), class: "fw-semibold text-decoration-none" do %>
+                    <span class="text-muted fw-normal">#<%= ticket.id %></span> <%= ticket.title %>
+                  <% end %>
+                </td>
+                <% if staff %><td class="small text-muted"><%= ticket.user&.email %></td><% end %>
+                <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
+                <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket.status.humanize %></span></td>
+                <td class="text-muted small text-end text-nowrap"><%= time_ago_in_words(ticket.created_at) %> ago</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="empty-state">
+        <i class="fa-regular fa-envelope-open"></i>
+        <p class="fw-semibold mb-1">No tickets yet</p>
+        <p class="small text-muted mb-3">When something breaks, file a ticket and we'll take it from there.</p>
+        <%= link_to "Open a Ticket", new_ticket_path, class: "btn btn-primary btn-sm" %>
+      </div>
+    <% end %>
   </div>
 </div>

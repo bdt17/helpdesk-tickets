@@ -26,7 +26,7 @@
       </div>
       <div class="col-md-2">
         <%= label_tag :status, "Status", class: "form-label small mb-1" %>
-        <%= select_tag :status, options_for_select(Ticket.statuses.keys.map { |s| [ s.humanize, s ] }, params[:status]),
+        <%= select_tag :status, options_for_select([ [ "Open or in progress", "unresolved" ] ] + Ticket.statuses.keys.map { |s| [ s.humanize, s ] }, params[:status]),
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
       <div class="col-md-2">
@@ -43,7 +43,7 @@
         <div class="col-md-2">
           <%= label_tag :assignee_id, "Assigned to", class: "form-label small mb-1" %>
           <%= select_tag :assignee_id,
-                          options_for_select(User.where(role: [ :agent, :admin ]).order(:email).pluck(:email, :id), params[:assignee_id]),
+                          options_for_select([ [ "Unassigned", "none" ] ] + User.where(role: [ :agent, :admin ]).order(:email).pluck(:email, :id), params[:assignee_id]),
                           include_blank: "Any", class: "form-select form-select-sm" %>
         </div>
       <% end %>

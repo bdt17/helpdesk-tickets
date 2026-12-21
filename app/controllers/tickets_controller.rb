@@ -102,10 +102,20 @@ class TicketsController < ApplicationController
   # organization's tickets, since `scope` here is already the
   # authorized set.
   def filtered_tickets(scope)
-    scope = scope.where(status: params[:status]) if params[:status].present?
+    # "unresolved" (open + in progress) and assignee "none" back the
+    # dashboard's clickable stats; they aren't real column values.
+    if params[:status] == "unresolved"
+      scope = scope.unresolved
+    elsif params[:status].present?
+      scope = scope.where(status: params[:status])
+    end
     scope = scope.where(priority: params[:priority]) if params[:priority].present?
     scope = scope.where(category: params[:category]) if params[:category].present?
-    scope = scope.where(assignee_id: params[:assignee_id]) if params[:assignee_id].present?
+    if params[:assignee_id] == "none"
+      scope = scope.where(assignee_id: nil)
+    elsif params[:assignee_id].present?
+      scope = scope.where(assignee_id: params[:assignee_id])
+    end
 
     if params[:q].present?
       # LOWER(...) LIKE rather than ILIKE/case-insensitive collation

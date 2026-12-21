@@ -8,7 +8,7 @@
  *
  * Site-wide brand tokens, navbar, buttons, and cards live in the <style> block in
  * app/views/layouts/application.html.erb instead — this file only holds page-specific
- * styles that don't belong on every page (currently just the marketing homepage's hero/cta).
+ * styles that don't belong on every page (the marketing homepage hero/cta and the dashboard).
  */
 
 .hero {
@@ -25,3 +25,97 @@
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
+
+/* ---------- Dashboard ---------- */
+
+.stat-tile {
+  --tone: var(--brand, #0984C0);
+  --tone-bg: rgba(9, 132, 192, 0.1);
+  border: 1px solid #e5e7eb;
+  border-top: 3px solid var(--tone);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  color: inherit;
+}
+.stat-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 24, 40, 0.08);
+}
+.stat-tile--warning { --tone: #d97706; --tone-bg: rgba(217, 119, 6, 0.1); }
+.stat-tile--danger  { --tone: #dc2626; --tone-bg: rgba(220, 38, 38, 0.1); }
+.stat-tile--success { --tone: #16a34a; --tone-bg: rgba(22, 163, 74, 0.1); }
+
+.stat-tile__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+.stat-tile__value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+.stat-tile__sub {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+.stat-tile__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  background: var(--tone-bg);
+  color: var(--tone);
+  font-size: 1.1rem;
+}
+
+.dash-card {
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  overflow: hidden;
+}
+.dash-card > .card-header {
+  background: #fff;
+  padding: 0.85rem 1.25rem;
+}
+.dash-card .table > thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #6b7280;
+  background: #f9fafb;
+  border-bottom-width: 1px;
+}
+.dash-card .table td:first-child,
+.dash-card .table th:first-child { padding-left: 1.25rem; }
+.dash-card .table td:last-child,
+.dash-card .table th:last-child { padding-right: 1.25rem; }
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.empty-state > i {
+  font-size: 2rem;
+  color: #16a34a;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.priority-row {
+  display: block;
+  padding: 0.5rem 0.5rem;
+  margin: 0 -0.5rem 0.25rem;
+  border-radius: 8px;
+}
+.priority-row:hover { background: #f3f4f6; }
+.priority-row .progress { height: 8px; background: #eef0f3; }
+.priority-bar--critical { background: #dc2626; }
+.priority-bar--high     { background: #f59e0b; }
+.priority-bar--medium   { background: #0ea5e9; }
+.priority-bar--low      { background: #9ca3af; }

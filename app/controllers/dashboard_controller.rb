@@ -5,9 +5,10 @@ class DashboardController < ApplicationController
     @scope = policy_scope(Ticket)
     @total = @scope.count
     @by_status = @scope.group(:status).count
-    @by_priority = @scope.group(:priority).count
+    @by_priority = @scope.unresolved.group(:priority).count
+    @open_count = @scope.unresolved.count
     @overdue = @scope.overdue.order(:due_at)
-    @recent = @scope.order(created_at: :desc).limit(10)
+    @recent = @scope.includes(:user).order(created_at: :desc).limit(10)
 
     if current_user.agent? || current_user.admin?
       @unassigned_count = @scope.unresolved.where(assignee_id: nil).count
