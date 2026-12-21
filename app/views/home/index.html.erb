@@ -14,83 +14,169 @@
   </script>
 <% end %>
 
-<main class="landing-page">
-  <section class="hero text-center py-5 px-3">
-    <h1 class="display-5 fw-bold mb-3">Thomas Information Technology</h1>
-    <p class="lead mb-4">
-      A fully staffed IT help desk for your business — ticket tracking, real technicians,
-      and response times you can hold us to. No in-house IT team required.
-    </p>
-    <div class="d-flex justify-content-center gap-3 flex-wrap">
-      <% if user_signed_in? %>
-        <%= link_to "Go to Dashboard", dashboard_path, class: "btn btn-primary btn-lg px-4" %>
-      <% else %>
-        <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-primary btn-lg px-4" %>
-        <%= link_to "Log In", new_user_session_path, class: "btn btn-outline-light btn-lg px-4" %>
-      <% end %>
-      <a href="#contact" class="btn btn-outline-light btn-lg px-4">Talk to Us First</a>
-    </div>
-  </section>
-
-  <section class="py-5 px-3">
-    <div class="container">
-      <h2 class="text-center fw-bold mb-4">What we cover</h2>
-      <div class="row g-4">
-        <div class="col-md-3 col-6">
-          <div class="card h-100 p-3 text-center">
-            <i class="fas fa-desktop fa-2x brand mb-2"></i>
-            <h5><%= link_to "Hardware", service_path("computer-repair"), class: "stretched-link text-decoration-none text-dark" %></h5>
-            <p class="text-muted small mb-0">Workstations, peripherals, on-site repairs</p>
+<%# A <div>, not <main>: the layout already wraps every page in <main>. %>
+<div class="landing-page">
+  <%# ---------- Hero ---------- %>
+  <section class="landing-hero">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="eyebrow"><i class="fa-solid fa-headset me-1"></i> Managed IT help desk<%= ServicePage.area_suffix %></span>
+          <h1 class="display-5 fw-bold mt-3 mb-3">Your team's IT department, without hiring one.</h1>
+          <p class="lead text-white-75 mb-4">
+            Thomas Information Technology is a fully staffed help desk for your business: ticket tracking,
+            real technicians, and response times you can hold us to.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            <% if user_signed_in? %>
+              <%= link_to "Go to Dashboard", dashboard_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
+            <% else %>
+              <%= link_to "Get started free", new_user_registration_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
+            <% end %>
+            <a href="#contact" class="btn btn-outline-light btn-lg px-4">Talk to us first</a>
           </div>
+          <ul class="list-unstyled hero-points small mb-0">
+            <li><i class="fa-solid fa-check"></i> Response times written into every plan</li>
+            <li><i class="fa-solid fa-check"></i> Real technicians, not a chatbot</li>
+            <% if Plan.free_tickets_per_month.positive? %>
+              <li><i class="fa-solid fa-check"></i> Try it free, no card required</li>
+            <% end %>
+          </ul>
         </div>
-        <div class="col-md-3 col-6">
-          <div class="card h-100 p-3 text-center">
-            <i class="fas fa-laptop-code fa-2x brand mb-2"></i>
-            <h5><%= link_to "Software", service_path("software-support"), class: "stretched-link text-decoration-none text-dark" %></h5>
-            <p class="text-muted small mb-0">Installs, licensing, day-to-day troubleshooting</p>
-          </div>
-        </div>
-        <div class="col-md-3 col-6">
-          <div class="card h-100 p-3 text-center">
-            <i class="fas fa-network-wired fa-2x brand mb-2"></i>
-            <h5><%= link_to "Network", service_path("network-support"), class: "stretched-link text-decoration-none text-dark" %></h5>
-            <p class="text-muted small mb-0">Connectivity, Wi-Fi, VPN, outages</p>
-          </div>
-        </div>
-        <div class="col-md-3 col-6">
-          <div class="card h-100 p-3 text-center">
-            <i class="fas fa-user-shield fa-2x brand mb-2"></i>
-            <h5><%= link_to "Access", service_path("accounts-and-security"), class: "stretched-link text-decoration-none text-dark" %></h5>
-            <p class="text-muted small mb-0">Accounts, permissions, password resets</p>
+        <div class="col-lg-6 d-none d-lg-block">
+          <%# Illustration of the ticket portal (static markup, not live data). %>
+          <div class="hero-mock" aria-hidden="true">
+            <div class="hero-mock__bar"><span></span><span></span><span></span></div>
+            <div class="hero-mock__body">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <div class="fw-bold">Can't connect to office VPN</div>
+                  <div class="small text-muted">Opened 12 minutes ago</div>
+                </div>
+                <span class="badge bg-info text-dark">In progress</span>
+              </div>
+              <div class="hero-mock__msg">
+                <span class="avatar">J</span>
+                <div><div class="small fw-semibold">You</div><div class="small">VPN times out since this morning. Tried two networks.</div></div>
+              </div>
+              <div class="hero-mock__msg hero-mock__msg--staff">
+                <span class="avatar avatar--staff">T</span>
+                <div><div class="small fw-semibold">Thomas IT support</div><div class="small">On it. Your VPN group needs updating, fix going out now.</div></div>
+              </div>
+              <div class="hero-mock__sla"><i class="fa-solid fa-clock me-1"></i> Response due within 24 hours</div>
+            </div>
           </div>
         </div>
       </div>
-      <p class="text-center mt-4 mb-0"><%= link_to "All services", services_path %></p>
     </div>
   </section>
 
-  <section class="py-5 px-3" id="plans">
-    <div class="container">
-      <h2 class="text-center fw-bold mb-2">Support Plans</h2>
-      <p class="text-center text-muted mb-4">
-        Every plan is backed by the same response-time commitment we hold our own team to.
-      </p>
-      <div class="row g-4 justify-content-center">
-        <% Plan::ALL.each do |plan| %>
+  <%# ---------- Response commitments ---------- %>
+  <section class="sla-strip">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="row g-3 text-center">
+        <% { "critical" => "Business down", "high" => "Can't work", "medium" => "Something's wrong", "low" => "Questions" }.each do |priority, label| %>
+          <div class="col-6 col-md-3">
+            <div class="sla-strip__time"><%= Ticket::SLA_WINDOWS.fetch(priority.to_sym).inspect %></div>
+            <div class="sla-strip__label"><%= label %> &middot; <%= priority == "medium" ? "Normal" : priority.humanize %> priority</div>
+          </div>
+        <% end %>
+      </div>
+      <p class="text-center small text-muted mt-3 mb-0">Maximum first-response times. Critical response is included with the Priority plan.</p>
+    </div>
+  </section>
+
+  <%# ---------- Services ---------- %>
+  <section class="landing-section">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="section-head">
+        <span class="eyebrow eyebrow--brand">What we cover</span>
+        <h2 class="fw-bold">Everything your office runs on</h2>
+        <p class="text-muted">One help desk for the computers, network, software and accounts your team uses every day.</p>
+      </div>
+      <div class="row g-4">
+        <% ServicePage::ALL.each do |service| %>
+          <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100">
+              <div class="card-body p-4">
+                <span class="feature-card__icon"><i class="fa-solid <%= service.icon %>"></i></span>
+                <h3 class="h5 fw-bold mt-3 mb-2">
+                  <%= link_to service.name, service_path(service.slug), class: "stretched-link text-decoration-none text-body" %>
+                </h3>
+                <p class="text-muted small mb-0"><%= service.summary %></p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card feature-card--cta card h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-center">
+              <h3 class="h5 fw-bold mb-2">Not sure what you need?</h3>
+              <p class="small mb-3">Tell us what's breaking and we'll suggest a plan that fits.</p>
+              <div><a href="#contact" class="btn btn-light btn-sm fw-semibold">Talk to us <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- How it works ---------- %>
+  <section class="landing-section bg-white border-top border-bottom">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="section-head">
+        <span class="eyebrow eyebrow--brand">How it works</span>
+        <h2 class="fw-bold">From "it's broken" to fixed in three steps</h2>
+      </div>
+      <div class="row g-4">
+        <% [
+             [ "fa-ticket", "Open a ticket", "Describe the problem in the portal and attach screenshots. Pick how urgent it is." ],
+             [ "fa-user-gear", "A technician picks it up", "A real person responds within your plan's response time and keeps you updated by email." ],
+             [ "fa-circle-check", "Back to work", "We fix it, confirm with you, and you rate how we did. Everything stays on record." ]
+           ].each_with_index do |(icon, title, body), i| %>
           <div class="col-md-4">
-            <div class="card h-100 p-4 d-flex flex-column <%= "border-primary border-2" if plan.key == "business" %>">
-              <h4 class="brand"><%= plan.name %></h4>
-              <p class="text-muted small mb-1"><%= plan.display_price %></p>
-              <p class="text-muted small"><%= plan.tagline %></p>
-              <ul class="small mb-3">
-                <li>Up to <%= plan.max_seats %> seats</li>
-                <li><%= Plan.ticket_allowance_label(plan.monthly_ticket_limit) %></li>
-                <% plan.features.each do |feature| %>
-                  <li><%= feature %></li>
-                <% end %>
-              </ul>
-              <%= link_to "Get Started", new_user_registration_path,
-                           class: "btn #{plan.key == 'business' ? 'btn-primary' : 'btn-outline-primary'} mt-auto" %>
+            <div class="step">
+              <span class="step__num"><%= i + 1 %></span>
+              <div>
+                <h3 class="h6 fw-bold mb-1"><i class="fa-solid <%= icon %> brand me-1"></i> <%= title %></h3>
+                <p class="text-muted small mb-0"><%= body %></p>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- Plans ---------- %>
+  <section class="landing-section" id="plans">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="section-head">
+        <span class="eyebrow eyebrow--brand">Pricing</span>
+        <h2 class="fw-bold">Support plans</h2>
+        <p class="text-muted">Every plan is backed by the same response-time commitment we hold our own team to.</p>
+      </div>
+      <div class="row g-4 justify-content-center align-items-stretch">
+        <% Plan::ALL.each do |plan| %>
+          <% featured = plan.key == "business" %>
+          <div class="col-md-6 col-lg-4">
+            <div class="plan-card card h-100 <%= "plan-card--featured" if featured %>">
+              <% if featured %><span class="plan-card__ribbon">Most popular</span><% end %>
+              <div class="card-body p-4 d-flex flex-column">
+                <h3 class="h5 fw-bold mb-1"><%= plan.name %></h3>
+                <p class="text-muted small mb-3"><%= plan.tagline %></p>
+                <% amount, period = plan.display_price.split("/", 2) %>
+                <div class="plan-card__price mb-3"><%= amount %><% if period %><span>/<%= period %></span><% end %></div>
+                <ul class="plan-card__features list-unstyled small mb-4">
+                  <li><i class="fa-solid fa-check"></i> Up to <%= plan.max_seats %> seats</li>
+                  <li><i class="fa-solid fa-check"></i> <%= Plan.ticket_allowance_label(plan.monthly_ticket_limit) %></li>
+                  <% plan.features.each do |feature| %>
+                    <li><i class="fa-solid fa-check"></i> <%= feature %></li>
+                  <% end %>
+                </ul>
+                <%= link_to "Get Started", new_user_registration_path,
+                             class: "btn #{featured ? 'btn-primary' : 'btn-outline-primary'} w-100 mt-auto" %>
+              </div>
             </div>
           </div>
         <% end %>
@@ -98,65 +184,83 @@
       <% if Plan.annual_billing_available? %>
         <p class="text-center fw-semibold mt-4 mb-0">Pay yearly and get 2 months free.</p>
       <% end %>
-      <p class="text-center text-muted small mt-4">
+      <p class="text-center text-muted small mt-4 mb-0">
         Pricing quoted per client based on team size — reach out and we'll put together a quote.
       </p>
     </div>
   </section>
 
-  <section class="cta text-center py-5 px-3">
-    <h2 class="fw-bold mb-3">Ready to stop firefighting IT issues yourself?</h2>
-    <% if Plan.free_tickets_per_month.positive? %>
-      <p class="text-muted mb-4">
-        Try us first: create a free account and your first
-        <%= Plan.free_tickets_per_month == 1 ? "ticket" : "#{Plan.free_tickets_per_month} tickets" %>
-        each month <%= Plan.free_tickets_per_month == 1 ? "is" : "are" %> on us - no card required.
-      </p>
-    <% end %>
-    <div class="d-flex justify-content-center gap-3 flex-wrap">
-      <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-primary btn-lg px-4" %>
-      <a href="#contact" class="btn btn-outline-primary btn-lg px-4">Contact Sales</a>
+  <%# ---------- CTA ---------- %>
+  <section class="pb-5">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="landing-cta text-center">
+        <h2 class="fw-bold mb-2">Ready to stop firefighting IT issues yourself?</h2>
+        <% if Plan.free_tickets_per_month.positive? %>
+          <p class="mb-4 text-white-75">
+            Try us first: create a free account and your first
+            <%= Plan.free_tickets_per_month == 1 ? "ticket" : "#{Plan.free_tickets_per_month} tickets" %>
+            each month <%= Plan.free_tickets_per_month == 1 ? "is" : "are" %> on us - no card required.
+          </p>
+        <% end %>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+          <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
+          <a href="#contact" class="btn btn-outline-light btn-lg px-4">Contact Sales</a>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="py-5 px-3" id="contact">
-    <div class="container" style="max-width: 640px;">
-      <h2 class="text-center fw-bold mb-2">Talk to us</h2>
-      <p class="text-center text-muted mb-4">
-        Tell us a bit about your team and what's breaking. We'll get back to you with a plan and a quote.
-      </p>
-      <%= form_with model: Lead.new, url: leads_path, class: "card p-4" do |f| %>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <%= f.label :name, "Your name", class: "form-label" %>
-            <%= f.text_field :name, class: "form-control", required: true, maxlength: 100, autocomplete: "name" %>
-          </div>
-          <div class="col-md-6">
-            <%= f.label :email, "Work email", class: "form-label" %>
-            <%= f.email_field :email, class: "form-control", required: true, maxlength: 255, autocomplete: "email" %>
-          </div>
-          <div class="col-md-6">
-            <%= f.label :company, class: "form-label" %>
-            <%= f.text_field :company, class: "form-control", maxlength: 100, autocomplete: "organization" %>
-          </div>
-          <div class="col-md-6">
-            <%= f.label :phone, "Phone (optional)", class: "form-label" %>
-            <%= f.telephone_field :phone, class: "form-control", maxlength: 100, autocomplete: "tel" %>
-          </div>
-          <div class="col-12">
-            <%= f.label :message, "How can we help?", class: "form-label" %>
-            <%= f.text_area :message, rows: 4, class: "form-control", maxlength: 5000 %>
-          </div>
-          <%# Honeypot - hidden from people, filled in by bots (see LeadsController#create). %>
-          <div class="d-none" aria-hidden="true">
-            <%= label_tag :website, "Website" %>
-            <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
-          </div>
-          <div class="col-12">
-            <%= f.submit "Send message", class: "btn btn-primary w-100" %>
-          </div>
+  <%# ---------- Contact ---------- %>
+  <section class="landing-section pt-0" id="contact">
+    <div class="container-xxl px-3 px-md-4">
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-5">
+          <span class="eyebrow eyebrow--brand">Contact</span>
+          <h2 class="fw-bold mt-2">Talk to us</h2>
+          <p class="text-muted">
+            Tell us a bit about your team and what's breaking. We'll get back to you with a plan and a quote.
+          </p>
+          <ul class="list-unstyled contact-points mb-0">
+            <li><i class="fa-solid fa-reply"></i> A real person reads every message</li>
+            <li><i class="fa-solid fa-file-invoice-dollar"></i> Quotes based on your team size</li>
+            <li><i class="fa-solid fa-handshake"></i> No commitment to talk</li>
+          </ul>
         </div>
-      <% end %>
+        <div class="col-lg-7">
+          <%= form_with model: Lead.new, url: leads_path, class: "card dash-card p-4" do |f| %>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <%= f.label :name, "Your name", class: "form-label fw-semibold small" %>
+                <%= f.text_field :name, class: "form-control", required: true, maxlength: 100, autocomplete: "name" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :email, "Work email", class: "form-label fw-semibold small" %>
+                <%= f.email_field :email, class: "form-control", required: true, maxlength: 255, autocomplete: "email" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :company, class: "form-label fw-semibold small" %>
+                <%= f.text_field :company, class: "form-control", maxlength: 100, autocomplete: "organization" %>
+              </div>
+              <div class="col-md-6">
+                <%= f.label :phone, "Phone (optional)", class: "form-label fw-semibold small" %>
+                <%= f.telephone_field :phone, class: "form-control", maxlength: 100, autocomplete: "tel" %>
+              </div>
+              <div class="col-12">
+                <%= f.label :message, "How can we help?", class: "form-label fw-semibold small" %>
+                <%= f.text_area :message, rows: 4, class: "form-control", maxlength: 5000 %>
+              </div>
+              <%# Honeypot - hidden from people, filled in by bots (see LeadsController#create). %>
+              <div class="d-none" aria-hidden="true">
+                <%= label_tag :website, "Website" %>
+                <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
+              </div>
+              <div class="col-12">
+                <%= f.submit "Send message", class: "btn btn-primary w-100 py-2" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
     </div>
   </section>
-</main>
+</div>

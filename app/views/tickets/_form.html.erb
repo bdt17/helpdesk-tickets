@@ -1,7 +1,8 @@
 <%= form_with model: ticket do |f| %>
   <% if ticket.errors.any? %>
-    <div class="alert alert-danger">
-      <ul class="mb-0">
+    <div class="alert alert-danger small">
+      <strong>Please fix the following:</strong>
+      <ul class="mb-0 mt-1 ps-3">
         <% ticket.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -10,18 +11,19 @@
   <% end %>
 
   <div class="form-group mb-3">
-    <%= f.label :title, class: "form-label" %>
-    <%= f.text_field :title, class: "form-control", required: true %>
+    <%= f.label :title, "Summary", class: "form-label fw-semibold" %>
+    <%= f.text_field :title, class: "form-control", required: true, placeholder: "e.g. Laptop won't connect to the office Wi-Fi" %>
   </div>
 
   <div class="form-group mb-3">
-    <%= f.label :description, class: "form-label" %>
-    <%= f.text_area :description, class: "form-control", rows: 4 %>
+    <%= f.label :description, "Details", class: "form-label fw-semibold" %>
+    <%= f.text_area :description, class: "form-control", rows: 6,
+                    placeholder: "What happened, any error messages, and what you've already tried." %>
   </div>
 
   <% unless ticket.persisted? || current_user.staff? %>
     <div class="form-group mb-3">
-      <%= f.label :priority, "How urgent is this?", class: "form-label" %>
+      <%= f.label :priority, "How urgent is this?", class: "form-label fw-semibold" %>
       <%= f.select :priority, urgency_options_for(current_user), {}, class: "form-select" %>
       <% if current_user.client? && current_user.max_ticket_priority != "critical" %>
         <div class="form-text">
@@ -33,15 +35,15 @@
   <% end %>
 
   <div class="form-group mb-3">
-    <%= f.label :category, class: "form-label" %>
-    <%= f.select :category, Ticket::CATEGORIES, { include_blank: true }, class: "form-select" %>
+    <%= f.label :category, class: "form-label fw-semibold" %>
+    <%= f.select :category, Ticket::CATEGORIES.map { |c| [ c.humanize, c ] }, { include_blank: "Not sure" }, class: "form-select" %>
     <% if TicketCategorizer.configured? %>
       <div class="form-text">Leave blank and we'll suggest one automatically.</div>
     <% end %>
   </div>
 
   <div class="form-group mb-3">
-    <%= f.label :attachments, "Add attachments", class: "form-label" %>
+    <%= f.label :attachments, "Attachments", class: "form-label fw-semibold" %>
     <%= f.file_field :attachments, multiple: true, class: "form-control" %>
     <div class="form-text">
       Images, PDF, or plain text — up to <%= Ticket::MAX_ATTACHMENTS %> files,
@@ -53,37 +55,47 @@
   <% persisted_attachments = ticket.persisted? ? ticket.attachments.select(&:persisted?) : [] %>
   <% if persisted_attachments.any? %>
     <div class="form-group mb-3">
-      <span class="form-label d-block">Already attached</span>
-      <ul class="list-unstyled small mb-0">
+      <span class="form-label fw-semibold d-block">Already attached</span>
+      <div class="d-flex flex-wrap gap-2">
         <% persisted_attachments.each do |attachment| %>
-          <li><%= link_to attachment.filename.to_s, ticket_attachment_path(ticket, attachment) %></li>
+          <%= link_to ticket_attachment_path(ticket, attachment), class: "attachment-chip" do %>
+            <i class="fa-solid fa-paperclip"></i> <span><%= attachment.filename %></span>
+          <% end %>
         <% end %>
-      </ul>
+      </div>
     </div>
   <% end %>
 
   <% if policy(ticket).update? && (current_user.agent? || current_user.admin?) %>
-    <div class="form-group mb-3">
-      <%= f.label :status, class: "form-label" %>
-      <%= f.select :status, Ticket.statuses.keys, {}, class: "form-select" %>
-    </div>
-
-    <div class="form-group mb-3">
-      <%= f.label :priority, class: "form-label" %>
-      <%= f.select :priority, Ticket.priorities.keys, {}, class: "form-select" %>
-      <% if ticket.user&.client? %>
-        <div class="form-text">
-          <%= ticket.user.plan_definition&.name || "This client's" %> plan allows up to
-          <strong><%= ticket.user.max_ticket_priority %></strong> priority.
+    <fieldset class="triage-box mb-3">
+      <legend class="h6 fw-semibold mb-3"><i class="fa-solid fa-user-gear text-muted me-1"></i> Triage <span class="text-muted fw-normal small">(staff only)</span></legend>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <%= f.label :status, class: "form-label small fw-semibold" %>
+          <%= f.select :status, Ticket.statuses.keys.map { |s| [ s.humanize, s ] }, {}, class: "form-select" %>
         </div>
-      <% end %>
-    </div>
 
-    <div class="form-group mb-3">
-      <%= f.label :assignee_id, "Assigned agent", class: "form-label" %>
-      <%= f.collection_select :assignee_id, User.where(role: [:agent, :admin]).order(:email), :id, :email, { include_blank: "Unassigned" }, class: "form-select" %>
-    </div>
+        <div class="col-md-4">
+          <%= f.label :priority, class: "form-label small fw-semibold" %>
+          <%= f.select :priority, Ticket.priorities.keys.map { |p| [ p.humanize, p ] }, {}, class: "form-select" %>
+          <% if ticket.user&.client? %>
+            <div class="form-text">
+              <%= ticket.user.plan_definition&.name || "This client's" %> plan allows up to
+              <strong><%= ticket.user.max_ticket_priority %></strong> priority.
+            </div>
+          <% end %>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :assignee_id, "Assigned agent", class: "form-label small fw-semibold" %>
+          <%= f.collection_select :assignee_id, User.where(role: [:agent, :admin]).order(:email), :id, :email, { include_blank: "Unassigned" }, class: "form-select" %>
+        </div>
+      </div>
+    </fieldset>
   <% end %>
 
-  <%= f.submit class: "btn btn-primary" %>
+  <div class="d-flex justify-content-end gap-2 pt-2">
+    <%= link_to "Cancel", ticket.persisted? ? ticket_path(ticket) : tickets_path, class: "btn btn-link text-muted text-decoration-none" %>
+    <%= f.submit ticket.persisted? ? "Save changes" : "Submit ticket", class: "btn btn-primary px-4" %>
+  </div>
 <% end %>
