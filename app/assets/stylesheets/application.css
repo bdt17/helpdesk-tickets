@@ -8,7 +8,8 @@
  *
  * Site-wide brand tokens, navbar, buttons, and cards live in the <style> block in
  * app/views/layouts/application.html.erb instead — this file only holds page-specific
- * styles that don't belong on every page (the marketing homepage hero/cta and the dashboard).
+ * styles: the marketing homepage hero/cta, the signed-in app pages (dashboard, tickets),
+ * the auth pages, and the footer.
  */
 
 .hero {
@@ -26,7 +27,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-/* ---------- Dashboard ---------- */
+/* ---------- App pages: dashboard, ticket list, ticket detail ---------- */
 
 .stat-tile {
   --tone: var(--brand, #0984C0);
@@ -119,3 +120,130 @@
 .priority-bar--high     { background: #f59e0b; }
 .priority-bar--medium   { background: #0ea5e9; }
 .priority-bar--low      { background: #9ca3af; }
+
+.filter-bar .form-label { color: #6b7280; font-weight: 600; }
+
+/* ---------- Ticket detail ---------- */
+
+.thread-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.avatar {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #374151;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.avatar--staff {
+  background: rgba(9, 132, 192, 0.12);
+  color: var(--brand, #0984C0);
+}
+.ticket-body {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.ticket-body > p:last-child { margin-bottom: 0; }
+
+.comment--internal {
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left: 3px solid #f59e0b;
+}
+
+.attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  background: #f9fafb;
+}
+.attachment-chip:hover { background: #f3f4f6; border-color: #d1d5db; }
+
+.detail-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 1rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+}
+.detail-list dt {
+  font-weight: 500;
+  color: #6b7280;
+  padding: 0.45rem 0;
+}
+.detail-list dd {
+  margin: 0;
+  padding: 0.45rem 0;
+  min-width: 0;
+}
+.detail-list dt:not(:first-of-type),
+.detail-list dd:not(:first-of-type) { border-top: 1px solid #f1f2f4; }
+
+.rating-stars { color: #f59e0b; }
+.rating-stars strong { color: #111827; }
+
+/* ---------- Auth pages (log in, sign up, password reset) ---------- */
+
+.auth-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+}
+.auth-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 14px;
+  background: rgba(9, 132, 192, 0.1);
+  color: var(--brand, #0984C0);
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+.auth-card .form-control { padding: 0.6rem 0.8rem; }
+.auth-card .form-control:focus,
+.filter-bar .form-control:focus,
+.filter-bar .form-select:focus {
+  border-color: var(--brand, #0984C0);
+  box-shadow: 0 0 0 0.2rem rgba(9, 132, 192, 0.15);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  background: #1b1f24;
+  color: #9ca3af;
+  border-top: 3px solid var(--brand, #0984C0);
+}
+.site-footer a {
+  color: #d1d5db;
+  text-decoration: none;
+  line-height: 2;
+}
+.site-footer a:hover { color: #fff; text-decoration: underline; }
+.footer-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-bottom: 0.75rem;
+}
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #6b7280;
+}

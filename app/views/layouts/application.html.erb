@@ -203,21 +203,37 @@
 
     <%# Public links on every page, so search engines (and people) can
         reach the service pages from anywhere on the site. %>
-    <footer class="bg-dark text-light py-4 mt-5">
-      <div class="container d-flex flex-wrap justify-content-between gap-3 small">
-        <div>
-          <strong>Thomas Information Technology</strong><br>
-          <span class="text-secondary">Managed IT help desk<%= ServicePage.area_suffix %></span>
+    <footer class="site-footer mt-5">
+      <div class="container-xxl px-3 px-md-4 py-5">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="fw-bold fs-5 text-white mb-2"><i class="fa-solid fa-headset brand me-2"></i>Thomas Information Technology</div>
+            <p class="small mb-0">Managed IT help desk<%= ServicePage.area_suffix %>. Fast, friendly support for the people and tech that run your business.</p>
+          </div>
+          <div class="col-6 col-md-4">
+            <h2 class="footer-heading">Services</h2>
+            <ul class="list-unstyled small mb-0">
+              <li><%= link_to "All services", services_path %></li>
+              <% ServicePage::ALL.each do |service| %>
+                <li><%= link_to service.name, service_path(service.slug) %></li>
+              <% end %>
+            </ul>
+          </div>
+          <div class="col-6 col-md-4">
+            <h2 class="footer-heading">Company</h2>
+            <ul class="list-unstyled small mb-0">
+              <li><%= link_to "Help Center", articles_path %></li>
+              <li><%= link_to "Plans & pricing", root_path(anchor: "plans") %></li>
+              <li><%= link_to "Contact us", root_path(anchor: "contact") %></li>
+              <% unless user_signed_in? %>
+                <li><%= link_to "Log in", new_user_session_path %></li>
+              <% end %>
+            </ul>
+          </div>
         </div>
-        <ul class="list-inline mb-0">
-          <li class="list-inline-item"><%= link_to "Services", services_path, class: "link-light" %></li>
-          <% ServicePage::ALL.each do |service| %>
-            <li class="list-inline-item"><%= link_to service.name, service_path(service.slug), class: "link-light" %></li>
-          <% end %>
-          <li class="list-inline-item"><%= link_to "Help Center", articles_path, class: "link-light" %></li>
-          <li class="list-inline-item"><%= link_to "Plans", root_path(anchor: "plans"), class: "link-light" %></li>
-          <li class="list-inline-item"><%= link_to "Contact", root_path(anchor: "contact"), class: "link-light" %></li>
-        </ul>
+        <div class="footer-bottom small mt-4 pt-4">
+          &copy; <%= Date.current.year %> Thomas Information Technology. All rights reserved.
+        </div>
       </div>
     </footer>
 

@@ -1,9 +1,18 @@
 <% content_for :title, "Tickets — Thomas IT Helpdesk" %>
 
-<div class="container-fluid py-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Tickets</h1>
-    <%= link_to "New Ticket", new_ticket_path, class: "btn btn-primary" %>
+<% staff = current_user.agent? || current_user.admin? %>
+<% filtered = params.values_at(:q, :status, :priority, :category, :assignee_id).any?(&:present?) %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Tickets</h1>
+      <p class="text-muted small mb-0">
+        <%= pluralize(@tickets.size, "ticket") %><%= filtered ? " match your filters" : (staff ? " across all clients" : "") %>
+      </p>
+    </div>
+    <%= link_to new_ticket_path, class: "btn btn-primary btn-sm" do %>
+      <i class="fa-solid fa-plus me-1"></i> New Ticket
+    <% end %>
   </div>
 
   <% if (limit = current_user.monthly_ticket_limit) %>
@@ -18,81 +27,100 @@
     </div>
   <% end %>
 
-  <%= form_with url: tickets_path, method: :get, local: true, class: "card p-3 mb-3" do %>
+  <%= form_with url: tickets_path, method: :get, local: true, class: "card dash-card filter-bar p-3 mb-4" do %>
     <div class="row g-2 align-items-end">
-      <div class="col-md-3">
+      <div class="col-12 col-md-<%= staff ? 3 : 4 %>">
         <%= label_tag :q, "Search", class: "form-label small mb-1" %>
-        <%= text_field_tag :q, params[:q], class: "form-control form-control-sm", placeholder: "Title or description" %>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Title or description" %>
+        </div>
       </div>
-      <div class="col-md-2">
+      <div class="col-6 col-md-2">
         <%= label_tag :status, "Status", class: "form-label small mb-1" %>
         <%= select_tag :status, options_for_select([ [ "Open or in progress", "unresolved" ] ] + Ticket.statuses.keys.map { |s| [ s.humanize, s ] }, params[:status]),
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
-      <div class="col-md-2">
+      <div class="col-6 col-md-2">
         <%= label_tag :priority, "Priority", class: "form-label small mb-1" %>
         <%= select_tag :priority, options_for_select(Ticket.priorities.keys.map { |p| [ p.humanize, p ] }, params[:priority]),
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
-      <div class="col-md-2">
+      <div class="col-6 col-md-2">
         <%= label_tag :category, "Category", class: "form-label small mb-1" %>
         <%= select_tag :category, options_for_select(Ticket::CATEGORIES.map { |c| [ c.humanize, c ] }, params[:category]),
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
       <% if current_user.agent? || current_user.admin? %>
-        <div class="col-md-2">
+        <div class="col-6 col-md-2">
           <%= label_tag :assignee_id, "Assigned to", class: "form-label small mb-1" %>
           <%= select_tag :assignee_id,
                           options_for_select([ [ "Unassigned", "none" ] ] + User.where(role: [ :agent, :admin ]).order(:email).pluck(:email, :id), params[:assignee_id]),
                           include_blank: "Any", class: "form-select form-select-sm" %>
         </div>
       <% end %>
-      <div class="col-md-auto d-flex gap-2">
-        <%= submit_tag "Filter", class: "btn btn-outline-primary btn-sm" %>
-        <%= link_to "Clear", tickets_path, class: "btn btn-outline-secondary btn-sm" %>
+      <div class="col-12 col-md d-flex gap-2 justify-content-md-end">
+        <%= submit_tag "Filter", class: "btn btn-primary btn-sm px-3" %>
+        <%= link_to "Clear", tickets_path, class: "btn btn-link btn-sm text-muted text-decoration-none" if filtered %>
       </div>
     </div>
   <% end %>
 
   <% if @tickets.any? %>
-    <div class="card">
+    <div class="card dash-card">
       <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
-          <thead class="table-light">
+          <thead>
             <tr>
-              <th>Title</th>
+              <th>Ticket</th>
               <th>Status</th>
               <th>Priority</th>
-              <th>Category</th>
-              <th>Assigned To</th>
-              <th>Created</th>
-              <th></th>
+              <th class="d-none d-md-table-cell">Category</th>
+              <th class="d-none d-lg-table-cell">Assigned to</th>
+              <th class="d-none d-sm-table-cell">Created</th>
+              <th><span class="visually-hidden">Actions</span></th>
             </tr>
           </thead>
           <tbody>
             <% @tickets.each do |ticket| %>
               <tr>
-                <td><%= link_to ticket.title, ticket_path(ticket), class: "text-decoration-none fw-semibold" %></td>
+                <td>
+                  <%= link_to ticket_path(ticket), class: "text-decoration-none fw-semibold" do %>
+                    <span class="text-muted fw-normal">#<%= ticket.id %></span> <%= ticket.title %>
+                  <% end %>
+                  <% if staff && ticket.user %>
+                    <div class="small text-muted"><%= ticket.user.organization&.name.presence || ticket.user.email %></div>
+                  <% end %>
+                </td>
                 <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket.status.humanize %></span></td>
                 <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
-                <td><%= ticket.category&.humanize || "—" %></td>
-                <td><%= ticket.assignee&.email || "Unassigned" %></td>
-                <td class="text-muted small"><%= time_ago_in_words(ticket.created_at) %> ago</td>
-                <td class="text-end"><%= link_to "Edit", edit_ticket_path(ticket), class: "btn btn-sm btn-outline-secondary" %></td>
+                <td class="d-none d-md-table-cell small"><%= ticket.category&.humanize || "—" %></td>
+                <td class="d-none d-lg-table-cell small"><%= ticket.assignee&.email || content_tag(:span, "Unassigned", class: "text-muted fst-italic") %></td>
+                <td class="d-none d-sm-table-cell text-muted small text-nowrap"><%= time_ago_in_words(ticket.created_at) %> ago</td>
+                <td class="text-end">
+                  <%= link_to edit_ticket_path(ticket), class: "btn btn-sm btn-light border", title: "Edit ticket ##{ticket.id}", "aria-label": "Edit ticket ##{ticket.id}" do %>
+                    <i class="fa-solid fa-pen"></i>
+                  <% end %>
+                </td>
               </tr>
             <% end %>
           </tbody>
         </table>
       </div>
     </div>
-  <% elsif params.values_at(:q, :status, :priority, :category, :assignee_id).any?(&:present?) %>
-    <div class="card p-5 text-center text-muted">
-      <p class="mb-0">No tickets match that filter.</p>
+  <% elsif filtered %>
+    <div class="card dash-card empty-state">
+      <i class="fa-solid fa-filter-circle-xmark text-muted"></i>
+      <p class="fw-semibold mb-1">No tickets match that filter.</p>
+      <p class="small text-muted mb-3">Try a broader search or clear the filters.</p>
+      <div><%= link_to "Clear filters", tickets_path, class: "btn btn-outline-secondary btn-sm" %></div>
     </div>
   <% else %>
-    <div class="card p-5 text-center text-muted">
-      <p class="mb-2">No tickets yet.</p>
-      <div><%= link_to "Create your first ticket", new_ticket_path, class: "btn btn-primary" %></div>
+    <div class="card dash-card empty-state">
+      <i class="fa-regular fa-envelope-open"></i>
+      <p class="fw-semibold mb-1">No tickets yet.</p>
+      <p class="small text-muted mb-3">When something breaks, file a ticket and we'll take it from there.</p>
+      <div><%= link_to "Create your first ticket", new_ticket_path, class: "btn btn-primary btn-sm" %></div>
     </div>
   <% end %>
 </div>

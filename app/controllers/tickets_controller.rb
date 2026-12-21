@@ -3,14 +3,14 @@ class TicketsController < ApplicationController
   before_action :set_ticket, only: [ :show, :edit, :update, :destroy, :rate ]
 
   def index
-    @tickets = filtered_tickets(policy_scope(Ticket)).order(created_at: :desc)
+    @tickets = filtered_tickets(policy_scope(Ticket)).includes(:assignee, user: :organization).order(created_at: :desc)
     @ticket = Ticket.new
   end
 
   def show
     authorize @ticket
     @comments = current_user.agent? || current_user.admin? ? @ticket.comments : @ticket.comments.where(internal: false)
-    @comments = @comments.order(created_at: :asc)
+    @comments = @comments.includes(:user).order(created_at: :asc)
     @comment = @ticket.comments.build
     @time_entries = @ticket.time_entries.includes(:user).order(:created_at) if current_user.agent? || current_user.admin?
   end
