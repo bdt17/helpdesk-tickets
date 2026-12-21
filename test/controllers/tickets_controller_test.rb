@@ -67,6 +67,24 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes @response.body, tickets(:one).title
   end
 
+  test "assignee 'none' filters to unassigned tickets (dashboard link)" do
+    sign_in users(:agent)
+    get tickets_url, params: { assignee_id: "none" }
+
+    assert_includes @response.body, tickets(:one).title
+    assert_not_includes @response.body, tickets(:two).title
+  end
+
+  test "status 'unresolved' covers open and in-progress but not resolved (dashboard link)" do
+    tickets(:stale_high_priority).update_columns(status: "resolved")
+    sign_in users(:agent)
+    get tickets_url, params: { status: "unresolved" }
+
+    assert_includes @response.body, tickets(:one).title
+    assert_includes @response.body, tickets(:two).title
+    assert_not_includes @response.body, tickets(:stale_high_priority).title
+  end
+
   test "searches title and description, case-insensitively" do
     sign_in users(:agent)
     get tickets_url, params: { q: "PAYROLL" }

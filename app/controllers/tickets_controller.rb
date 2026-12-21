@@ -3,14 +3,14 @@ class TicketsController < ApplicationController
   before_action :set_ticket, only: [ :show, :edit, :update, :destroy, :rate ]
 
   def index
-    @tickets = filtered_tickets(policy_scope(Ticket)).order(created_at: :desc)
+    @tickets = filtered_tickets(policy_scope(Ticket)).includes(:assignee, user: :organization).order(created_at: :desc)
     @ticket = Ticket.new
   end
 
   def show
     authorize @ticket
     @comments = current_user.agent? || current_user.admin? ? @ticket.comments : @ticket.comments.where(internal: false)
-    @comments = @comments.order(created_at: :asc)
+    @comments = @comments.includes(:user).order(created_at: :asc)
     @comment = @ticket.comments.build
     @time_entries = @ticket.time_entries.includes(:user).order(:created_at) if current_user.agent? || current_user.admin?
   end
@@ -102,10 +102,20 @@ class TicketsController < ApplicationController
   # organization's tickets, since `scope` here is already the
   # authorized set.
   def filtered_tickets(scope)
-    scope = scope.where(status: params[:status]) if params[:status].present?
+    # "unresolved" (open + in progress) and assignee "none" back the
+    # dashboard's clickable stats; they aren't real column values.
+    if params[:status] == "unresolved"
+      scope = scope.unresolved
+    elsif params[:status].present?
+      scope = scope.where(status: params[:status])
+    end
     scope = scope.where(priority: params[:priority]) if params[:priority].present?
     scope = scope.where(category: params[:category]) if params[:category].present?
-    scope = scope.where(assignee_id: params[:assignee_id]) if params[:assignee_id].present?
+    if params[:assignee_id] == "none"
+      scope = scope.where(assignee_id: nil)
+    elsif params[:assignee_id].present?
+      scope = scope.where(assignee_id: params[:assignee_id])
+    end
 
     if params[:q].present?
       # LOWER(...) LIKE rather than ILIKE/case-insensitive collation
