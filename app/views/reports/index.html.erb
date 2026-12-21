@@ -1,49 +1,70 @@
 <% content_for :title, "Reports — Thomas IT Helpdesk" %>
 
-<div class="container-fluid py-4">
-  <h1 class="mb-4">Reports</h1>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Reports</h1>
+    <p class="text-muted small mb-0">Ticket volume, response quality<%= " and revenue" if @revenue %> at a glance</p>
+  </div>
 
   <% if @revenue %>
-    <h5 class="mb-3">Revenue <small class="text-muted fw-normal">(admins only · estimated from listed prices; Stripe is the source of truth)</small></h5>
-    <div class="row g-3 mb-3">
-      <div class="col-md-3">
-        <div class="card h-100 border-success border-2">
-          <div class="card-body">
-            <h6 class="card-title text-muted">Est. monthly revenue</h6>
-            <h2 class="fw-bold mb-0 text-success"><%= number_to_currency(@revenue[:mrr], precision: 0) %></h2>
-            <small class="text-muted">+ <%= number_to_currency(@revenue[:extra_ticket_revenue_30_days], precision: 0) %> extra tickets (30 days)</small>
+    <h2 class="section-title">Revenue <span>admins only &middot; estimated from listed prices; Stripe is the source of truth</span></h2>
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="stat-tile stat-tile--success card h-100">
+          <div class="card-body d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="stat-tile__label">Est. monthly revenue</div>
+              <h2 class="stat-tile__value mb-0"><%= number_to_currency(@revenue[:mrr], precision: 0) %></h2>
+              <div class="stat-tile__sub">+ <%= number_to_currency(@revenue[:extra_ticket_revenue_30_days], precision: 0) %> extra tickets (30 days)</div>
+            </div>
+            <span class="stat-tile__icon"><i class="fa-solid fa-dollar-sign"></i></span>
           </div>
         </div>
       </div>
-      <div class="col-md-3">
-        <div class="card h-100"><div class="card-body">
-          <h6 class="card-title text-muted">Paying clients</h6>
-          <h2 class="fw-bold mb-0"><%= @revenue[:active] %></h2>
-          <small class="text-muted"><%= @revenue[:annual] %> annual · <%= @revenue[:trialing] %> trialing · <%= @revenue[:past_due] %> past due</small>
-        </div></div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-tile card h-100">
+          <div class="card-body d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="stat-tile__label">Paying clients</div>
+              <div class="stat-tile__value"><%= @revenue[:active] %></div>
+              <div class="stat-tile__sub"><%= @revenue[:annual] %> annual · <%= @revenue[:trialing] %> trialing · <%= @revenue[:past_due] %> past due</div>
+            </div>
+            <span class="stat-tile__icon"><i class="fa-solid fa-building"></i></span>
+          </div>
+        </div>
       </div>
-      <div class="col-md-3">
-        <div class="card h-100"><div class="card-body">
-          <h6 class="card-title text-muted">Client accounts</h6>
-          <h2 class="fw-bold mb-0"><%= @revenue[:clients_total] %></h2>
-          <small class="text-muted"><%= @revenue[:clients_new_30_days] %> new in 30 days · <%= @revenue[:clients_never_subscribed] %> never subscribed</small>
-        </div></div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-tile stat-tile--warning card h-100">
+          <div class="card-body d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="stat-tile__label">Client accounts</div>
+              <div class="stat-tile__value"><%= @revenue[:clients_total] %></div>
+              <div class="stat-tile__sub"><%= @revenue[:clients_new_30_days] %> new in 30 days · <%= @revenue[:clients_never_subscribed] %> never subscribed</div>
+            </div>
+            <span class="stat-tile__icon"><i class="fa-solid fa-users"></i></span>
+          </div>
+        </div>
       </div>
-      <div class="col-md-3">
-        <div class="card h-100"><div class="card-body">
-          <h6 class="card-title text-muted">By plan</h6>
-          <% Plan::ALL.each do |plan| %>
-            <div class="d-flex justify-content-between small"><span><%= plan.name %></span><strong><%= @revenue[:by_plan].fetch(plan.key, 0) %></strong></div>
-          <% end %>
-        </div></div>
+      <div class="col-6 col-xl-3">
+        <div class="stat-tile card h-100">
+          <div class="card-body">
+            <div class="stat-tile__label mb-2">By plan</div>
+            <% Plan::ALL.each do |plan| %>
+              <div class="d-flex justify-content-between small py-1 border-bottom"><span><%= plan.name %></span><strong><%= @revenue[:by_plan].fetch(plan.key, 0) %></strong></div>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
 
     <% if @revenue[:payment_problems].any? %>
-      <div class="card border-danger mb-3">
-        <div class="card-body">
-          <h6 class="card-title text-danger">Payment problems - follow up</h6>
-          <table class="table table-sm mb-0">
+      <div class="card dash-card border-danger mb-4">
+        <div class="card-header bg-danger-subtle d-flex align-items-center gap-2">
+          <i class="fa-solid fa-credit-card text-danger"></i>
+          <h3 class="h6 fw-semibold mb-0 text-danger-emphasis">Payment problems - follow up</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
             <thead><tr><th>Organization</th><th>Owner</th><th>Plan</th><th>Status</th><th>Failed</th></tr></thead>
             <tbody>
               <% @revenue[:payment_problems].each do |org| %>
@@ -61,21 +82,30 @@
       </div>
     <% end %>
 
-    <div class="card mb-4">
-      <div class="card-body">
-        <h6 class="card-title">System health</h6>
-        <ul class="list-unstyled mb-0 small">
-          <% @health.each do |label, ok| %>
-            <li class="health-check" data-ok="<%= ok %>"><%= ok ? "✅" : "⚠️" %> <%= label %></li>
-          <% end %>
-        </ul>
+    <div class="card dash-card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 fw-semibold mb-0"><i class="fa-solid fa-heart-pulse text-muted me-1"></i> System health</h3>
+        <% missing = @health.count { |_, ok| !ok } %>
+        <% if missing.zero? %>
+          <span class="badge bg-success-subtle text-success-emphasis">All set</span>
+        <% else %>
+          <span class="badge bg-warning-subtle text-warning-emphasis"><%= missing %> to fix</span>
+        <% end %>
       </div>
+      <ul class="health-list list-unstyled mb-0 small">
+        <% @health.each do |label, ok| %>
+          <li class="health-check" data-ok="<%= ok %>">
+            <i class="fa-solid <%= ok ? "fa-circle-check text-success" : "fa-triangle-exclamation text-warning" %>"></i>
+            <%= label %>
+          </li>
+        <% end %>
+      </ul>
     </div>
 
-    <div class="card mb-4" id="profitability">
+    <div class="card dash-card mb-4" id="profitability">
       <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <h6 class="card-title mb-0">Time &amp; revenue per client · <%= @profit_month.strftime("%B %Y") %></h6>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h3 class="h6 fw-semibold mb-0">Time &amp; revenue per client · <%= @profit_month.strftime("%B %Y") %></h3>
           <div class="small">
             <%= link_to "This month", reports_index_path(anchor: "profitability"), class: ("fw-bold" if params[:month] != "last") %> ·
             <%= link_to "Last month", reports_index_path(month: "last", anchor: "profitability"), class: ("fw-bold" if params[:month] == "last") %>
@@ -120,50 +150,39 @@
     </div>
   <% end %>
 
-  <div class="row g-3 mb-4">
-    <div class="col-md-3">
-      <div class="card text-white bg-primary h-100">
-        <div class="card-body">
-          <h6 class="card-title">Total Tickets</h6>
-          <h2 class="fw-bold mb-0"><%= @total %></h2>
+  <h2 class="section-title">Tickets</h2>
+  <div class="row g-3 mb-3">
+    <% [
+         [ "Total Tickets", @total, "fa-ticket", "brand", "all time" ],
+         [ "Open Now", @by_status["open"] || 0, "fa-folder-open", "warning", "#{@by_status["in_progress"] || 0} in progress" ],
+         [ "Overdue", @overdue_count, "fa-clock", "danger", "past response deadline" ],
+         [ "Resolved (30 days)", @resolved_last_30_days, "fa-circle-check", "success", "last 30 days" ]
+       ].each do |label, value, icon, tone, sub| %>
+      <div class="col-6 col-xl-3">
+        <div class="stat-tile stat-tile--<%= tone %> card h-100">
+          <div class="card-body d-flex align-items-start justify-content-between gap-2">
+            <div>
+              <div class="stat-tile__label"><%= label %></div>
+              <div class="stat-tile__value"><%= value %></div>
+              <div class="stat-tile__sub"><%= sub %></div>
+            </div>
+            <span class="stat-tile__icon"><i class="fa-solid <%= icon %>"></i></span>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-danger h-100">
-        <div class="card-body">
-          <h6 class="card-title">Overdue</h6>
-          <h2 class="fw-bold mb-0"><%= @overdue_count %></h2>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-success h-100">
-        <div class="card-body">
-          <h6 class="card-title">Resolved (30 days)</h6>
-          <h2 class="fw-bold mb-0"><%= @resolved_last_30_days %></h2>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="card text-white bg-secondary h-100">
-        <div class="card-body">
-          <h6 class="card-title">Open Now</h6>
-          <h2 class="fw-bold mb-0"><%= @by_status["open"] || 0 %></h2>
-        </div>
-      </div>
-    </div>
+    <% end %>
   </div>
 
   <div class="row g-3 mb-4">
-    <div class="col-md-3">
-      <div class="card h-100">
-        <div class="card-body">
-          <h6 class="card-title text-muted">CSAT Average</h6>
-          <h2 class="fw-bold mb-0">
-            <%= @csat_average ? "#{@csat_average} / 5" : "—" %>
-          </h2>
-          <small class="text-muted"><%= @csat_responses %> response<%= "s" unless @csat_responses == 1 %></small>
+    <div class="col-6 col-xl-3">
+      <div class="stat-tile stat-tile--warning card h-100">
+        <div class="card-body d-flex align-items-start justify-content-between gap-2">
+          <div>
+            <div class="stat-tile__label">CSAT Average</div>
+            <div class="stat-tile__value"><%= @csat_average ? "#{@csat_average} / 5" : "—" %></div>
+            <div class="stat-tile__sub"><%= @csat_responses %> response<%= "s" unless @csat_responses == 1 %></div>
+          </div>
+          <span class="stat-tile__icon"><i class="fa-solid fa-star"></i></span>
         </div>
       </div>
     </div>
@@ -171,8 +190,8 @@
 
   <div class="row g-4">
     <div class="col-lg-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-header bg-white"><h5 class="mb-0">By Status</h5></div>
+      <div class="card dash-card h-100">
+        <div class="card-header"><h3 class="h6 fw-semibold mb-0">By Status</h3></div>
         <div class="card-body">
           <% Ticket.statuses.keys.each do |status| %>
             <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
@@ -185,8 +204,8 @@
     </div>
 
     <div class="col-lg-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-header bg-white"><h5 class="mb-0">By Priority</h5></div>
+      <div class="card dash-card h-100">
+        <div class="card-header"><h3 class="h6 fw-semibold mb-0">By Priority</h3></div>
         <div class="card-body">
           <% Ticket.priorities.keys.each do |priority| %>
             <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
@@ -199,8 +218,8 @@
     </div>
 
     <div class="col-lg-4">
-      <div class="card shadow-sm h-100">
-        <div class="card-header bg-white"><h5 class="mb-0">By Category</h5></div>
+      <div class="card dash-card h-100">
+        <div class="card-header"><h3 class="h6 fw-semibold mb-0">By Category</h3></div>
         <div class="card-body">
           <% if @by_category.any? %>
             <% @by_category.each do |category, count| %>
@@ -219,11 +238,11 @@
 
   <div class="row g-4 mt-1">
     <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-header bg-white"><h5 class="mb-0">Agent Performance</h5></div>
+      <div class="card dash-card">
+        <div class="card-header"><h3 class="h6 fw-semibold mb-0">Agent Performance</h3></div>
         <div class="card-body p-0">
           <div class="table-responsive">
-            <table class="table table-striped mb-0">
+            <table class="table table-hover align-middle mb-0">
               <thead>
                 <tr>
                   <th>Agent</th>

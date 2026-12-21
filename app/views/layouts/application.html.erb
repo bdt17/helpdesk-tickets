@@ -114,6 +114,7 @@
             <ul class="navbar-nav me-auto ms-lg-3">
               <% nav_items = [ [ "Tickets", tickets_path ], [ "Dashboard", dashboard_path ] ]
                  nav_items << [ "Leads", leads_path ] if current_user.agent? || current_user.admin?
+                 nav_items << [ "Reports", reports_index_path ] if current_user.agent? || current_user.admin?
                  nav_items << [ "Users", admin_users_path ] if current_user.admin?
                  if current_user.client?
                    nav_items << [ "Billing", billing_path ]

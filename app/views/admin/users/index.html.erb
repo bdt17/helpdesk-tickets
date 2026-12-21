@@ -1,45 +1,50 @@
 <% content_for :title, "Users — Thomas IT Helpdesk" %>
 
-<div class="container py-4">
-  <h1 class="mb-4">Users</h1>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Users</h1>
+    <p class="text-muted small mb-0"><%= pluralize(@counts.values.sum, "account") %> &middot; manage staff roles, access and two-factor sign-in</p>
+  </div>
 
-  <div class="card p-4 mb-4">
-    <h2 class="h5 mb-3">Add a staff member</h2>
+  <div class="card dash-card p-4 mb-4">
+    <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-user-plus text-muted me-1"></i> Add a staff member</h2>
     <%= form_with url: admin_users_path, method: :post, class: "row g-2 align-items-end" do %>
       <div class="col-md-6">
-        <%= label_tag :email, "Email", class: "form-label" %>
+        <%= label_tag :email, "Email", class: "form-label small fw-semibold" %>
         <%= email_field_tag :email, nil, class: "form-control", required: true, maxlength: 255 %>
       </div>
       <div class="col-md-3">
-        <%= label_tag :role, "Role", class: "form-label" %>
+        <%= label_tag :role, "Role", class: "form-label small fw-semibold" %>
         <%= select_tag :role, options_for_select(Admin::UsersController::STAFF_ROLES.map { |r| [ r.humanize, r ] }, "agent"), class: "form-select" %>
       </div>
       <div class="col-md-3">
-        <%= submit_tag "Add", class: "btn btn-primary w-100" %>
+        <%= submit_tag "Add staff member", class: "btn btn-primary w-100" %>
       </div>
     <% end %>
     <p class="small text-muted mt-2 mb-0">They get an email to set their own password (needs email set up). Clients sign up themselves or are invited from their Team page.</p>
   </div>
 
-  <%= form_with url: admin_users_path, method: :get, class: "d-flex gap-2 flex-wrap mb-3" do %>
-    <%= search_field_tag :q, @query, placeholder: "Search email", class: "form-control", style: "max-width: 260px;" %>
-    <%= select_tag :role, options_for_select([ [ "All roles", "" ] ] + User.roles.keys.map { |r| [ "#{r.humanize} (#{@counts[r] || 0})", r ] }, @role), class: "form-select", style: "max-width: 200px;" %>
-    <%= submit_tag "Filter", class: "btn btn-outline-secondary", name: nil %>
-  <% end %>
-
-  <div class="card">
+  <div class="card dash-card">
+    <%= form_with url: admin_users_path, method: :get, class: "card-header d-flex gap-2 flex-wrap align-items-center" do %>
+      <div class="input-group input-group-sm" style="max-width: 280px;">
+        <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+        <%= search_field_tag :q, @query, placeholder: "Search email", class: "form-control", "aria-label": "Search email" %>
+      </div>
+      <%= select_tag :role, options_for_select([ [ "All roles", "" ] ] + User.roles.keys.map { |r| [ "#{r.humanize} (#{@counts[r] || 0})", r ] }, @role), class: "form-select form-select-sm", style: "max-width: 200px;", "aria-label": "Role" %>
+      <%= submit_tag "Filter", class: "btn btn-sm btn-outline-secondary", name: nil %>
+    <% end %>
     <div class="table-responsive">
-      <table class="table mb-0 align-middle">
+      <table class="table table-hover mb-0 align-middle">
         <thead>
-          <tr><th>Email</th><th>Role</th><th>Organization</th><th>Status</th><th>2FA</th><th></th></tr>
+          <tr><th>Email</th><th>Role</th><th>Organization</th><th>Status</th><th>2FA</th><th><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
           <% @users.each do |user| %>
             <tr class="<%= "text-muted" if user.disabled? %>">
-              <td><%= user.email %><%= " (you)" if user == current_user %></td>
+              <td class="fw-semibold"><%= user.email %><%= " (you)" if user == current_user %></td>
               <td>
                 <% if user.client? %>
-                  Client<%= " · owner" if user.org_owner? %>
+                  <span class="badge bg-light text-secondary border">Client<%= " · owner" if user.org_owner? %></span>
                 <% else %>
                   <%= form_with url: admin_user_path(user), method: :patch, class: "d-flex gap-1" do %>
                     <%= select_tag :role, options_for_select(Admin::UsersController::STAFF_ROLES.map { |r| [ r.humanize, r ] }, user.role), class: "form-select form-select-sm", style: "width: 120px;", "aria-label": "Role for #{user.email}" %>
@@ -47,18 +52,26 @@
                   <% end %>
                 <% end %>
               </td>
-              <td><%= user.organization&.name || "-" %></td>
-              <td><%= user.status&.humanize || "-" %></td>
+              <td class="small"><%= user.organization&.name || content_tag(:span, "—", class: "text-muted") %></td>
+              <td>
+                <% if user.disabled? %>
+                  <span class="badge bg-secondary-subtle text-secondary-emphasis">Disabled</span>
+                <% elsif user.status %>
+                  <span class="badge bg-success-subtle text-success-emphasis"><%= user.status.humanize %></span>
+                <% else %>
+                  <span class="text-muted">—</span>
+                <% end %>
+              </td>
               <td>
                 <% if user.two_factor_enabled? %>
-                  On
+                  <span class="badge bg-success-subtle text-success-emphasis">On</span>
                   <% unless user == current_user %>
                     <%= button_to "Reset", admin_user_path(user), method: :patch, params: { reset_two_factor: "1" }, class: "btn btn-sm btn-link p-0 ms-1", form: { class: "d-inline", data: { turbo_confirm: "Reset two-factor for #{user.email}? Only do this after confirming it's really them (e.g. by phone). They'll set it up again on next sign-in." } } %>
                   <% end %>
                 <% elsif user.two_factor_required? %>
-                  <span class="text-warning">Not set up</span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis">Not set up</span>
                 <% else %>
-                  -
+                  <span class="text-muted">—</span>
                 <% end %>
               </td>
               <td class="text-end">
@@ -71,7 +84,7 @@
             </tr>
           <% end %>
           <% if @users.empty? %>
-            <tr><td colspan="6" class="text-muted">No users match.</td></tr>
+            <tr><td colspan="6" class="text-center text-muted py-4">No users match.</td></tr>
           <% end %>
         </tbody>
       </table>

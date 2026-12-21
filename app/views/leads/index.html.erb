@@ -1,40 +1,54 @@
 <% content_for :title, "Leads — Thomas IT Helpdesk" %>
+<% lead_badge = { "new" => "bg-primary", "contacted" => "bg-info text-dark", "won" => "bg-success", "lost" => "bg-secondary" } %>
 
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">Leads</h1>
-    <span class="text-muted small">Inquiries from the homepage contact form</span>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Leads</h1>
+    <p class="text-muted small mb-0">Inquiries from the homepage contact form</p>
   </div>
 
-  <div class="d-flex gap-2 flex-wrap mb-3">
-    <%= link_to "All (#{@counts.values.sum})", leads_path, class: "btn btn-sm #{@status ? 'btn-outline-secondary' : 'btn-secondary'}" %>
+  <ul class="nav nav-pills pill-tabs mb-3">
+    <li class="nav-item">
+      <%= link_to leads_path, class: "nav-link #{"active" unless @status}" do %>
+        All <span class="pill-count"><%= @counts.values.sum %></span>
+      <% end %>
+    </li>
     <% Lead::STATUSES.each do |status| %>
-      <%= link_to "#{status.humanize} (#{@counts.fetch(status, 0)})", leads_path(status: status),
-                  class: "btn btn-sm #{@status == status ? 'btn-secondary' : 'btn-outline-secondary'}" %>
+      <li class="nav-item">
+        <%= link_to leads_path(status: status), class: "nav-link #{"active" if @status == status}" do %>
+          <%= status.humanize %> <span class="pill-count"><%= @counts.fetch(status, 0) %></span>
+        <% end %>
+      </li>
     <% end %>
-  </div>
+  </ul>
 
   <% if @leads.any? %>
-    <div class="card">
+    <div class="card dash-card">
       <div class="table-responsive">
-        <table class="table mb-0 align-middle">
+        <table class="table table-hover mb-0 align-middle">
           <thead>
-            <tr><th>Received</th><th>Contact</th><th>Message</th><th>Status</th></tr>
+            <tr><th>Contact</th><th>Message</th><th>Received</th><th>Status</th></tr>
           </thead>
           <tbody>
             <% @leads.each do |lead| %>
               <tr>
-                <td class="text-nowrap small text-muted"><%= time_ago_in_words(lead.created_at) %> ago</td>
-                <td>
-                  <strong><%= lead.name %></strong><% if lead.company.present? %> · <%= lead.company %><% end %><br>
-                  <%= mail_to lead.email, lead.email, class: "small" %>
-                  <% if lead.phone.present? %><br><span class="small"><%= lead.phone %></span><% end %>
+                <td style="min-width: 220px;">
+                  <div class="fw-semibold"><%= lead.name %></div>
+                  <% if lead.company.present? %><div class="small text-muted"><%= lead.company %></div><% end %>
+                  <div class="small">
+                    <%= mail_to lead.email, class: "text-decoration-none" do %><i class="fa-regular fa-envelope me-1"></i><%= lead.email %><% end %>
+                  </div>
+                  <% if lead.phone.present? %>
+                    <div class="small text-muted"><i class="fa-solid fa-phone me-1"></i><%= lead.phone %></div>
+                  <% end %>
                 </td>
-                <td class="small" style="max-width: 420px;"><%= simple_format(lead.message.presence || "—") %></td>
-                <td>
+                <td class="small ticket-body" style="max-width: 440px;"><%= simple_format(lead.message.presence || "—") %></td>
+                <td class="text-nowrap small text-muted"><%= time_ago_in_words(lead.created_at) %> ago</td>
+                <td style="min-width: 210px;">
+                  <span class="badge <%= lead_badge.fetch(lead.status, "bg-secondary") %> mb-2"><%= lead.status.humanize %></span>
                   <%= form_with model: lead, method: :patch, class: "d-flex gap-1" do |f| %>
                     <%= hidden_field_tag :return_status, @status %>
-                    <%= f.select :status, Lead::STATUSES.map { |s| [ s.humanize, s ] }, {}, class: "form-select form-select-sm" %>
+                    <%= f.select :status, Lead::STATUSES.map { |s| [ s.humanize, s ] }, {}, class: "form-select form-select-sm", "aria-label": "Status for #{lead.name}" %>
                     <%= f.submit "Save", class: "btn btn-sm btn-outline-primary" %>
                   <% end %>
                 </td>
@@ -45,6 +59,10 @@
       </div>
     </div>
   <% else %>
-    <p class="text-muted">No leads <%= "marked #{@status}" if @status %> yet.</p>
+    <div class="card dash-card empty-state">
+      <i class="fa-regular fa-envelope-open text-muted"></i>
+      <p class="fw-semibold mb-1">No leads <%= "marked #{@status}" if @status %> yet.</p>
+      <p class="small text-muted mb-0">New inquiries from the homepage contact form will show up here.</p>
+    </div>
   <% end %>
 </div>

@@ -8,23 +8,189 @@
  *
  * Site-wide brand tokens, navbar, buttons, and cards live in the <style> block in
  * app/views/layouts/application.html.erb instead — this file only holds page-specific
- * styles: the marketing homepage hero/cta, the signed-in app pages (dashboard, tickets),
+ * styles: the marketing homepage, the signed-in app pages (dashboard, tickets),
  * the auth pages, and the footer.
  */
 
-.hero {
-  text-align: center;
-  padding: 4rem 2rem;
-  background: linear-gradient(135deg, var(--brand, #0984C0), var(--brand-dark, #076a9c));
+/* ---------- Marketing homepage ---------- */
+
+.text-white-75 { color: rgba(255, 255, 255, 0.8) !important; }
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  border-radius: 12px;
-  margin-bottom: 1rem;
+}
+.eyebrow--brand {
+  background: rgba(9, 132, 192, 0.1);
+  color: var(--brand, #0984C0);
 }
 
-.cta {
+.landing-hero {
+  color: #fff;
+  padding: 5rem 0 6rem;
+  background:
+    radial-gradient(1200px 400px at 85% -10%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(135deg, #0a5f8a 0%, var(--brand, #0984C0) 55%, #0aa0e0 100%);
+}
+.landing-hero h1 { letter-spacing: -0.02em; line-height: 1.1; }
+.hero-points li { margin-bottom: 0.35rem; }
+.hero-points i { color: #a7f3d0; margin-right: 0.5rem; }
+
+.hero-mock {
   background: #fff;
+  color: #111827;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px rgba(3, 37, 65, 0.35);
+  overflow: hidden;
+  max-width: 520px;
+  margin-left: auto;
+  transform: rotate(1deg);
+}
+.hero-mock__bar {
+  display: flex;
+  gap: 6px;
+  padding: 0.7rem 1rem;
+  background: #f3f4f6;
+  border-bottom: 1px solid #e5e7eb;
+}
+.hero-mock__bar span { width: 10px; height: 10px; border-radius: 50%; background: #d1d5db; }
+.hero-mock__body { padding: 1.5rem; }
+.hero-mock__msg {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
+}
+.hero-mock__msg--staff { background: #f0f9ff; border-color: #bae6fd; }
+.hero-mock__sla {
+  font-size: 0.8rem;
+  color: #166534;
+  background: #f0fdf4;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 0.5rem 0.75rem;
+}
+
+.sla-strip {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 2rem 0;
+}
+.sla-strip__time {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--brand, #0984C0);
+}
+.sla-strip__label { font-size: 0.85rem; color: #4b5563; }
+
+.landing-section { padding: 5rem 0; }
+.section-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 3rem;
+}
+.section-head h2 { margin-top: 0.75rem; letter-spacing: -0.01em; }
+
+.feature-card {
+  border: 1px solid #e5e7eb;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.feature-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.08);
+  border-color: rgba(9, 132, 192, 0.4);
+}
+.feature-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 12px;
+  background: rgba(9, 132, 192, 0.1);
+  color: var(--brand, #0984C0);
+  font-size: 1.25rem;
+}
+.feature-card--cta {
+  background: linear-gradient(135deg, #1b1f24, #2d3748);
+  color: #fff;
+  border: 0;
+}
+
+.step { display: flex; gap: 1rem; }
+.step__num {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--brand, #0984C0);
+  color: #fff;
+  font-weight: 700;
+}
+
+.plan-card {
+  position: relative;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+.plan-card--featured {
+  border: 2px solid var(--brand, #0984C0);
+  box-shadow: 0 20px 40px rgba(9, 132, 192, 0.15);
+}
+@media (min-width: 992px) {
+  .plan-card--featured { transform: scale(1.03); }
+}
+.plan-card__ribbon {
+  position: absolute;
+  top: -0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--brand, #0984C0);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.plan-card__price {
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.plan-card__price span { font-size: 1rem; font-weight: 500; color: #6b7280; }
+.plan-card__features li { padding: 0.3rem 0; display: flex; gap: 0.5rem; }
+.plan-card__features i { color: #16a34a; margin-top: 0.2rem; }
+
+.landing-cta {
+  color: #fff;
+  border-radius: 18px;
+  padding: 3.5rem 1.5rem;
+  background: linear-gradient(135deg, #1b1f24 0%, #24313f 100%);
+  border-top: 3px solid var(--brand, #0984C0);
+}
+
+.contact-points li { display: flex; gap: 0.75rem; align-items: center; padding: 0.4rem 0; }
+.contact-points i {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(9, 132, 192, 0.1);
+  color: var(--brand, #0984C0);
 }
 
 /* ---------- App pages: dashboard, ticket list, ticket detail ---------- */
@@ -247,3 +413,72 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   color: #6b7280;
 }
+
+/* ---------- Forms ---------- */
+
+.tip-list { padding-left: 1.1rem; color: #4b5563; }
+.tip-list li { margin-bottom: 0.4rem; }
+.triage-box {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f9fafb;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.triage-box legend { float: none; width: auto; margin-bottom: 0.75rem; }
+.avatar--lg { width: 3rem; height: 3rem; font-size: 1.2rem; }
+.min-w-0 { min-width: 0; }
+.confirm-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 1rem;
+}
+
+/* ---------- Pill tabs (Leads) ---------- */
+
+.pill-tabs .nav-link {
+  color: #4b5563;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+}
+.pill-tabs .nav-link:hover { background: #eef0f3; }
+.pill-tabs .nav-link.active { background: var(--brand, #0984C0); color: #fff; }
+.pill-count {
+  display: inline-block;
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  margin-left: 0.25rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.07);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.pill-tabs .nav-link.active .pill-count { background: rgba(255, 255, 255, 0.25); }
+
+/* ---------- Reports ---------- */
+
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7280;
+  margin: 0 0 0.75rem;
+}
+.section-title span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 0.35rem;
+}
+.health-list { padding: 0.5rem 1.25rem; }
+.health-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #f1f2f4;
+}
+.health-list li:last-child { border-bottom: 0; }

@@ -1,10 +1,41 @@
-<div class="container py-4" style="max-width: 640px;">
-  <h1 class="mb-4">New Ticket</h1>
-  <div class="alert alert-light border small">
-    <i class="fas fa-lightbulb brand me-1"></i>
-    Quick question? The <%= link_to "Help Center", articles_path %> may have the answer right now.
-  </div>
-  <div class="card p-4">
-    <%= render "form", ticket: @ticket %>
+<% content_for :title, "New ticket — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Tickets", tickets_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">New</li>
+    </ol>
+  </nav>
+  <h1 class="h3 fw-bold mb-1">Open a ticket</h1>
+  <p class="text-muted small mb-4">Tell us what's wrong and a technician will pick it up.</p>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card dash-card">
+        <div class="card-body p-4">
+          <%= render "form", ticket: @ticket %>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card dash-card mb-3">
+        <div class="card-body">
+          <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Tips for a faster fix</h2>
+          <ul class="tip-list small mb-0">
+            <li>What were you trying to do, and what happened instead?</li>
+            <li>Copy the exact error message, or attach a screenshot.</li>
+            <li>When did it start? Does it affect just you or everyone?</li>
+            <li>Which computer, app or location is involved?</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card dash-card">
+        <div class="card-body">
+          <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-book-open brand me-1"></i> Quick question?</h2>
+          <p class="small text-muted mb-2">The Help Center may have the answer right now.</p>
+          <%= link_to "Browse the Help Center", articles_path, class: "small fw-semibold text-decoration-none" %>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
