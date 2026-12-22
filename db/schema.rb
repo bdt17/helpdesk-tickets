@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_015933) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_032308) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -271,6 +271,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_015933) do
 
   create_table "tickets", force: :cascade do |t|
     t.integer "assignee_id"
+    t.datetime "awaiting_reply_since"
     t.string "category"
     t.string "category_source", default: "manual", null: false
     t.datetime "created_at", null: false
@@ -280,6 +281,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_015933) do
     t.string "priority", default: "medium", null: false
     t.datetime "quote_requested_at"
     t.datetime "quote_sent_at"
+    t.datetime "reply_nudged_at"
     t.datetime "resolved_at"
     t.text "satisfaction_comment"
     t.integer "satisfaction_rating"
@@ -289,6 +291,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_015933) do
     t.datetime "updated_at", null: false
     t.integer "user_id"
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
+    t.index ["awaiting_reply_since"], name: "index_tickets_on_awaiting_reply_since"
     t.index ["due_at"], name: "index_tickets_on_due_at"
     t.index ["swap_ticket_number"], name: "index_tickets_on_swap_ticket_number"
     t.index ["user_id"], name: "index_tickets_on_user_id"

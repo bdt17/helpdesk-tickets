@@ -67,11 +67,25 @@
   <% end %>
 
   <% if @tickets.any? %>
+    <% if staff %>
+      <%# Bulk actions: the row checkboxes below join this form via form="bulk-form". %>
+      <%= form_with url: bulk_update_tickets_path, method: :patch, id: "bulk-form",
+                    class: "card dash-card bulk-bar p-2 mb-2 d-flex flex-row flex-wrap align-items-center gap-2",
+                    data: { controller: "bulk-select", turbo_confirm: "Apply this to the selected tickets?" } do %>
+        <span class="small text-muted px-1"><strong data-bulk-select-target="count">0</strong> selected</span>
+        <%= select_tag :status, options_for_select(Ticket.statuses.keys.map { |s| [ s.humanize, s ] }), include_blank: "Set status…", class: "form-select form-select-sm w-auto", "aria-label": "Set status" %>
+        <%= select_tag :assignee_id, options_for_select([ [ "Unassigned", "none" ] ] + User.staff.active.order(:email).map { |u| [ u.email, u.id ] }), include_blank: "Assign to…", class: "form-select form-select-sm w-auto", "aria-label": "Assign to" %>
+        <%= submit_tag "Apply", class: "btn btn-sm btn-primary", disabled: true, data: { bulk_select_target: "submit" } %>
+      <% end %>
+    <% end %>
     <div class="card dash-card">
       <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
           <thead>
             <tr>
+              <% if staff %>
+                <th style="width: 1%;"><input type="checkbox" class="form-check-input bulk-all" aria-label="Select all tickets on this page" form="bulk-form"></th>
+              <% end %>
               <th>Ticket</th>
               <th>Status</th>
               <th>Priority</th>
@@ -84,6 +98,10 @@
           <tbody>
             <% @tickets.each do |ticket| %>
               <tr>
+                <% if staff %>
+                  <td><input type="checkbox" class="form-check-input bulk-row" name="ticket_ids[]" value="<%= ticket.id %>" form="bulk-form"
+                             aria-label="Select ticket #<%= ticket.id %>"></td>
+                <% end %>
                 <td>
                   <%= link_to ticket_path(ticket), class: "text-decoration-none fw-semibold" do %>
                     <span class="text-muted fw-normal">#<%= ticket.id %></span> <%= ticket.title %>

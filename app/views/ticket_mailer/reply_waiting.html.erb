@@ -1,0 +1,12 @@
+<h2 style="margin-top: 0;">A client is waiting on a reply</h2>
+<p>
+  <strong><%= @ticket.user&.email || "The requester" %></strong> replied on
+  <strong>#<%= @ticket.id %> <%= @ticket.title %></strong>
+  <%= time_ago_in_words(@waiting) %> ago, and nobody on the team has answered yet.
+</p>
+<% if (last = @ticket.comments.where(internal: false).order(:created_at).last) %>
+  <blockquote style="margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid #0984C0; background: #f5f7fa; color: #374151;">
+    <%= simple_format(last.body.truncate(500)) %>
+  </blockquote>
+<% end %>
+<%= email_button "Reply now", ticket_url(@ticket) %>

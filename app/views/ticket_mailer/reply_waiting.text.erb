@@ -1,0 +1,9 @@
+A client is waiting on a reply.
+
+<%= @ticket.user&.email || "The requester" %> replied on #<%= @ticket.id %> <%= @ticket.title %> <%= time_ago_in_words(@waiting) %> ago, and nobody on the team has answered yet.
+<% if (last = @ticket.comments.where(internal: false).order(:created_at).last) -%>
+
+"<%= last.body.truncate(500) %>"
+<% end -%>
+
+Reply now: <%= ticket_url(@ticket) %>

@@ -10,6 +10,14 @@
   Priority: <strong><%= @ticket.priority.humanize %></strong>. We aim to respond within <%= @response_window %>.
 </p>
 
+<% unless BusinessHours.open? %>
+  <p>
+    We're closed right now, so we'll start on it from <strong><%= BusinessHours.next_opening_phrase %></strong>.
+    Our hours: <%= BusinessHours.description %>.
+    <% if BusinessHours.emergency_phone %>For a business-stopping emergency, call <strong><%= BusinessHours.emergency_phone %></strong>.<% end %>
+  </p>
+<% end %>
+
 <p>
   You'll get an email when we reply. To add details or screenshots, open your ticket:
 </p>

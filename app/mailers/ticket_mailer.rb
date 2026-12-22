@@ -42,6 +42,13 @@ class TicketMailer < ApplicationMailer
     mail(to: recipient.email, subject: "⚠️ Escalated: ##{@ticket.id} #{@ticket.title}")
   end
 
+  def reply_waiting(ticket, recipient)
+    @ticket = ticket
+    @recipient = recipient
+    @waiting = ticket.awaiting_reply_since
+    mail(to: recipient.email, subject: "⏰ Client is waiting for a reply: ##{ticket.id} #{ticket.title}")
+  end
+
   def resolved(ticket, recipient)
     @ticket = ticket
     @recipient = recipient
