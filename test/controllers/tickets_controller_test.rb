@@ -487,4 +487,37 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-ticket-tips-target=set][data-group=order][hidden]", text: /When do you need it by/
     assert_select "select[name='ticket[category]'][data-action='change->ticket-tips#update']"
   end
+
+  test "quick-start buttons prefill the new ticket form" do
+    sign_in users(:client)
+    get new_ticket_url
+    assert_select ".quick-start a[href=?]", new_ticket_path(template: "order"), text: /Order equipment/
+
+    get new_ticket_url(template: "order")
+    assert_select "input[name='ticket[title]'][value=?]", "Equipment order"
+    assert_select "select[name='ticket[category]'] option[selected][value=order]"
+    assert_select "textarea[name='ticket[description]']", text: /How many:/
+    assert_select "[data-ticket-tips-target=set][data-group=order]:not([hidden])"
+    assert_select ".quick-start a[aria-current=true]", text: /Order equipment/
+
+    with_billing_disabled do
+      get new_ticket_url(template: "outage")
+      assert_select "select[name='ticket[priority]'] option[selected][value=high]"
+    end
+  end
+
+  test "an unknown template just shows a blank form" do
+    sign_in users(:client)
+    get new_ticket_url(template: "nope")
+    assert_response :success
+    assert_select "input[name='ticket[title]']:not([value])"
+  end
+
+  test "a template's urgency is capped by the client's plan while billing is on" do
+    sign_in users(:client)
+    users(:client).stub(:max_ticket_priority, "medium") do
+      attrs = TicketTemplate.attributes_for("outage", users(:client))
+      assert_equal "medium", attrs[:priority]
+    end
+  end
 end
