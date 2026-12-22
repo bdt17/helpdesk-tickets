@@ -25,6 +25,9 @@ Rails.application.routes.draw do
   get "/services", to: "services#index", as: :services
   get "/services/:slug", to: "services#show", as: :service
   get "/sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap
+  # Before `resources :articles` so "suggest" isn't read as an article id.
+  # POST so ticket text stays out of URLs and access logs.
+  post "/help/suggest", to: "articles#suggest", as: :suggest_articles
   resources :articles, path: "help"
   get "/dashboard", to: "dashboard#index", as: :dashboard
 
@@ -35,6 +38,8 @@ Rails.application.routes.draw do
     patch "satisfaction", to: "tickets#rate", as: :satisfaction
   end
   resources :leads, only: [ :index, :create, :update ]
+  resources :saved_replies, path: "saved-replies", except: [ :show, :new ]
+  resources :announcements, only: [ :index, :create, :update, :destroy ]
   get "/agents", to: "agents#index", as: :agents
   namespace :admin do
     resources :users, only: [ :index, :create, :update ]

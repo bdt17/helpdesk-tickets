@@ -1,0 +1,87 @@
+<% content_for :title, "Announcements — Thomas IT Helpdesk" %>
+<% level_badge = { "info" => "bg-info text-dark", "warning" => "bg-warning text-dark", "danger" => "bg-danger" } %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Announcements</h1>
+    <p class="text-muted small mb-0">A banner every signed-in client and staff member sees on every page, for outages or planned maintenance.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5 order-lg-2">
+      <div class="card dash-card">
+        <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-bullhorn text-muted me-1"></i> Post an announcement</h2></div>
+        <div class="card-body">
+          <%= form_with model: @announcement do |f| %>
+            <% if @announcement.errors.any? %>
+              <div class="alert alert-danger small"><%= @announcement.errors.full_messages.to_sentence %></div>
+            <% end %>
+            <div class="mb-3">
+              <%= f.label :message, class: "form-label small fw-semibold" %>
+              <%= f.text_area :message, class: "form-control", rows: 3, required: true, maxlength: 500,
+                              placeholder: "e.g. Microsoft 365 email is down for everyone. We're working with Microsoft and will update here." %>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <%= f.label :level, "Type", class: "form-label small fw-semibold" %>
+                <%= f.select :level, Announcement::LEVELS.map { |k, v| [ v, k ] }, {}, class: "form-select" %>
+              </div>
+              <div class="col-6">
+                <%= label_tag "announcement_duration", "Show for", class: "form-label small fw-semibold" %>
+                <%= select_tag "announcement[duration]", options_for_select([ [ "2 hours", "2h" ], [ "8 hours", "8h" ], [ "24 hours", "24h" ], [ "3 days", "72h" ], [ "Until I end it", "" ] ], "24h"), class: "form-select", id: "announcement_duration" %>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end">
+              <%= f.submit "Post announcement", class: "btn btn-primary px-4" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7 order-lg-1">
+      <% if @announcements.any? %>
+        <div class="card dash-card">
+          <div class="list-group list-group-flush">
+            <% @announcements.each do |a| %>
+              <div class="list-group-item py-3">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                  <div class="min-w-0">
+                    <div class="mb-1">
+                      <span class="badge <%= level_badge.fetch(a.level, "bg-secondary") %>"><%= Announcement::LEVELS[a.level] %></span>
+                      <% if a.current? %>
+                        <span class="badge bg-success-subtle text-success-emphasis">Showing now</span>
+                      <% else %>
+                        <span class="badge bg-light text-secondary border">Ended</span>
+                      <% end %>
+                    </div>
+                    <div class="ticket-body"><%= a.message %></div>
+                    <div class="small text-muted mt-1">
+                      Posted <%= time_ago_in_words(a.created_at) %> ago<% if a.created_by %> by <%= a.created_by.email %><% end %>
+                      <% if a.current? && a.expires_at %> &middot; ends in <%= distance_of_time_in_words_to_now(a.expires_at) %><% end %>
+                    </div>
+                  </div>
+                  <div class="d-flex gap-1 flex-shrink-0">
+                    <% if a.current? %>
+                      <%= button_to "End now", announcement_path(a), method: :patch, class: "btn btn-sm btn-outline-secondary" %>
+                    <% else %>
+                      <%= button_to announcement_path(a), method: :delete, class: "btn btn-sm btn-light border text-danger", "aria-label": "Delete announcement",
+                                    form: { data: { turbo_confirm: "Delete this announcement from the history?" } } do %>
+                        <i class="fa-solid fa-trash"></i>
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <div class="card dash-card empty-state">
+          <i class="fa-solid fa-bullhorn text-muted"></i>
+          <p class="fw-semibold mb-1">No announcements yet</p>
+          <p class="small text-muted mb-0">Post one when there's an outage, so clients don't each file the same ticket.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

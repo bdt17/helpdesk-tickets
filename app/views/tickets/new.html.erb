@@ -9,7 +9,7 @@
   <h1 class="h3 fw-bold mb-1">Open a ticket</h1>
   <p class="text-muted small mb-4">Tell us what's wrong and a technician will pick it up.</p>
 
-  <div class="row g-4">
+  <div class="row g-4" data-controller="article-suggestions" data-article-suggestions-url-value="<%= suggest_articles_path %>">
     <div class="col-lg-8">
       <div class="card dash-card">
         <div class="card-body p-4">
@@ -18,6 +18,7 @@
       </div>
     </div>
     <div class="col-lg-4">
+      <div data-article-suggestions-target="results" aria-live="polite"></div>
       <div class="card dash-card mb-3">
         <div class="card-body">
           <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Tips for a faster fix</h2>

@@ -1,0 +1,17 @@
+<% if articles.any? %>
+  <div class="card dash-card border-primary-subtle mb-3 suggestion-card">
+    <div class="card-body">
+      <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-wand-magic-sparkles brand me-1"></i> These might help right now</h2>
+      <p class="small text-muted mb-2">From our Help Center, based on what you've typed.</p>
+      <div class="list-group list-group-flush">
+        <% articles.each do |article| %>
+          <%= link_to article_path(article), class: "list-group-item list-group-item-action px-0", target: "_blank", rel: "noopener" do %>
+            <div class="small fw-semibold"><%= article.title %> <i class="fa-solid fa-arrow-up-right-from-square text-muted ms-1" style="font-size: 0.7em;"></i></div>
+            <div class="small text-muted"><%= article.blurb.truncate(90) %></div>
+          <% end %>
+        <% end %>
+      </div>
+      <p class="small text-muted mb-0 mt-2">Still need us? Just submit your ticket.</p>
+    </div>
+  </div>
+<% end %>

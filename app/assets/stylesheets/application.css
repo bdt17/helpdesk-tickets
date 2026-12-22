@@ -556,3 +556,16 @@
   border-radius: 8px;
   background: #f9fafb;
 }
+
+/* ---------- Suggested articles (new ticket) ---------- */
+
+.suggestion-card { background: #f0f9ff; animation: suggestion-in 0.2s ease-out; }
+@keyframes suggestion-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .suggestion-card { animation: none; } }
+
+/* ---------- Announcement banner ---------- */
+
+.announcement-bar { padding: 0.7rem 0; font-size: 0.925rem; border-bottom: 1px solid transparent; }
+.announcement-bar--info { background: #e0f2fe; color: #075985; border-color: #bae6fd; }
+.announcement-bar--warning { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+.announcement-bar--danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }

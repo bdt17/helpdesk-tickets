@@ -147,6 +147,20 @@
       </div>
     </nav>
 
+    <% if user_signed_in? && (announcements = Announcement.current.to_a).any? %>
+      <%# Site-wide notices staff post at /announcements (outages etc.). %>
+      <% announcement_icons = { "info" => "fa-circle-info", "warning" => "fa-triangle-exclamation", "danger" => "fa-circle-exclamation" } %>
+      <% announcements.each do |announcement| %>
+        <div class="announcement-bar announcement-bar--<%= announcement.level %>" role="status">
+          <div class="container-xxl px-3 px-md-4 d-flex align-items-start gap-2">
+            <i class="fa-solid <%= announcement_icons.fetch(announcement.level, "fa-circle-info") %> mt-1"></i>
+            <div class="flex-grow-1"><strong><%= Announcement::LEVELS[announcement.level] %>:</strong> <%= announcement.message %></div>
+            <span class="small opacity-75 text-nowrap d-none d-md-inline">Posted <%= time_ago_in_words(announcement.created_at) %> ago</span>
+          </div>
+        </div>
+      <% end %>
+    <% end %>
+
     <% if user_signed_in? && current_user.client? && current_user.organization&.payment_problem? %>
       <%# Failed card (see Organization#payment_problem?). Shown on every
           page, not just /billing, since nobody visits billing unprompted. %>

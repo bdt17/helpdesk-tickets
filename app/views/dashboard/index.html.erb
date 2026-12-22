@@ -7,7 +7,15 @@
       <h1 class="h3 fw-bold mb-1"><%= staff ? "Team Dashboard" : "My Dashboard" %></h1>
       <p class="text-muted mb-0 small"><%= Time.current.strftime("%A, %B %-d") %> &middot; overview of <%= staff ? "all client tickets" : "your tickets" %></p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
+      <% if staff %>
+        <%= link_to announcements_path, class: "btn btn-outline-secondary btn-sm" do %>
+          <i class="fa-solid fa-bullhorn me-1"></i> Announcements
+        <% end %>
+        <%= link_to saved_replies_path, class: "btn btn-outline-secondary btn-sm" do %>
+          <i class="fa-regular fa-comment-dots me-1"></i> Saved replies
+        <% end %>
+      <% end %>
       <%= link_to tickets_path, class: "btn btn-outline-secondary btn-sm" do %>
         <i class="fa-solid fa-list me-1"></i> All tickets
       <% end %>
