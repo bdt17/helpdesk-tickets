@@ -479,4 +479,12 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Order / new equipment"
     assert ticket.quote_offer?, "orders offer a quote"
   end
+
+  test "the new-ticket tips switch with the request type" do
+    sign_in users(:client)
+    get new_ticket_url
+    assert_select "[data-ticket-tips-target=set][data-group=it]:not([hidden])", text: /Tips for a faster fix/
+    assert_select "[data-ticket-tips-target=set][data-group=order][hidden]", text: /When do you need it by/
+    assert_select "select[name='ticket[category]'][data-action='change->ticket-tips#update']"
+  end
 end
