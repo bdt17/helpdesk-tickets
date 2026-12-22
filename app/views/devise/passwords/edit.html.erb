@@ -1,23 +1,44 @@
+<% content_for :title, "Choose a new password — Thomas IT Helpdesk" %>
+<% inviting = params[:invite].present? %>
 <div class="login-container">
-  <div class="login-form card p-4 shadow-lg">
-    <h2 class="brand mb-4 text-center"><%= params[:invite].present? ? "Set your password to join your team" : "Update your password" %></h2>
+  <div class="login-form">
+    <div class="auth-card card">
+      <div class="card-body p-4 p-sm-5">
+        <div class="text-center mb-4">
+          <span class="auth-icon"><i class="fa-solid <%= inviting ? "fa-user-check" : "fa-lock" %>"></i></span>
+          <h1 class="h4 fw-bold mb-1"><%= inviting ? "Set your password to join your team" : "Update your password" %></h1>
+          <p class="text-muted small mb-0"><%= inviting ? "Choose a password to finish setting up your account." : "Choose a new password for your account." %></p>
+        </div>
 
-    <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "text-center" }) do |f| %>
-      <%= f.hidden_field :reset_password_token %>
+        <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
+          <%= f.hidden_field :reset_password_token %>
+          <% if resource.errors.any? %>
+            <div class="alert alert-danger small">
+              <ul class="mb-0 ps-3">
+                <% resource.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
 
-      <div class="form-group mb-4">
-        <%= f.label :password, "New password", class: "form-label fw-bold text-center d-block" %>
-        <%= f.password_field :password, class: "form-control form-control-lg text-center mt-2",
-                             required: true, autofocus: true, autocomplete: "new-password" %>
+          <div class="mb-3">
+            <%= f.label :password, "New password", class: "form-label fw-semibold small" %>
+            <%= f.password_field :password, class: "form-control", required: true, autofocus: true, autocomplete: "new-password",
+                                 "aria-describedby": "password-help" %>
+            <% if @minimum_password_length %>
+              <div id="password-help" class="form-text"><%= @minimum_password_length %> characters minimum</div>
+            <% end %>
+          </div>
+
+          <div class="mb-4">
+            <%= f.label :password_confirmation, "Confirm new password", class: "form-label fw-semibold small" %>
+            <%= f.password_field :password_confirmation, class: "form-control", required: true, autocomplete: "new-password" %>
+          </div>
+
+          <%= f.submit "Save new password", class: "btn btn-primary w-100 py-2" %>
+        <% end %>
       </div>
-
-      <div class="form-group mb-4">
-        <%= f.label :password_confirmation, "Confirm new password", class: "form-label fw-bold text-center d-block" %>
-        <%= f.password_field :password_confirmation, class: "form-control form-control-lg text-center mt-2",
-                             required: true, autocomplete: "new-password" %>
-      </div>
-
-      <%= f.submit "Save new password", class: "btn btn-primary btn-lg w-100 py-3 fw-bold" %>
-    <% end %>
+    </div>
   </div>
 </div>

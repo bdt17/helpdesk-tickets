@@ -1,16 +1,28 @@
 <% content_for :title, "Team — Thomas IT Helpdesk" %>
 
-<div class="container py-4" style="max-width: 640px;">
-  <%= link_to "← Back to billing", billing_path, class: "text-decoration-none small text-muted" %>
-
-  <h1 class="mb-1 mt-2">Team</h1>
-  <p class="text-muted mb-4">
+<div class="container-xxl px-3 px-md-4 py-4" style="max-width: 860px;">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Billing", billing_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">Team</li>
+    </ol>
+  </nav>
+  <h1 class="h3 fw-bold mb-1">Team</h1>
+  <p class="text-muted small mb-4">
     <%= @organization.name %> &middot; <%= @organization.plan_definition&.name || "No plan yet" %>
-    &middot; <%= @organization.seats_used %> of <%= @organization.max_seats %> seats used
   </p>
 
-  <div class="card p-4 mb-4">
-    <h2 class="h6 mb-3">Invite a teammate</h2>
+  <% pct = @organization.max_seats.to_i.positive? ? (@organization.seats_used * 100.0 / @organization.max_seats).clamp(0, 100).round : 0 %>
+  <div class="card dash-card p-4 mb-4">
+    <div class="d-flex justify-content-between small mb-1">
+      <span class="fw-semibold">Seats</span>
+      <span class="text-muted"><%= @organization.seats_used %> of <%= @organization.max_seats %> seats used</span>
+    </div>
+    <div class="progress mb-4" style="height: 8px;" role="progressbar" aria-label="Seats used" aria-valuenow="<%= @organization.seats_used %>" aria-valuemin="0" aria-valuemax="<%= @organization.max_seats %>">
+      <div class="progress-bar <%= "bg-warning" if pct >= 100 %>" style="width: <%= pct %>%"></div>
+    </div>
+
+    <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-user-plus text-muted me-1"></i> Invite a teammate</h2>
     <% if @organization.seats_available? %>
       <%= form_with url: team_invite_path, method: :post, local: true, class: "d-flex gap-2" do |f| %>
         <%= f.email_field :email, class: "form-control", placeholder: "teammate@company.com", required: true %>
@@ -26,21 +38,22 @@
     <% end %>
   </div>
 
-  <div class="card p-0">
+  <div class="card dash-card">
+    <div class="card-header"><h2 class="h6 fw-semibold mb-0">Members</h2></div>
     <div class="table-responsive">
-      <table class="table mb-0">
+      <table class="table table-hover align-middle mb-0">
         <thead>
           <tr>
             <th>Email</th>
             <th>Role</th>
-            <th></th>
+            <th><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           <% @members.each do |member| %>
             <tr>
-              <td><%= member.email %></td>
-              <td><span class="badge <%= member.org_owner? ? "bg-primary" : "bg-secondary" %>"><%= member.org_role&.humanize %></span></td>
+              <td class="fw-semibold"><%= member.email %><% if member == current_user %> <span class="text-muted fw-normal small">(you)</span><% end %></td>
+              <td><span class="badge <%= member.org_owner? ? "bg-primary" : "bg-light text-secondary border" %>"><%= member.org_role&.humanize %></span></td>
               <td class="text-end">
                 <% unless member == current_user %>
                   <%= button_to "Remove", team_member_path(member), method: :delete, class: "btn btn-outline-danger btn-sm",

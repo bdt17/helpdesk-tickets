@@ -1,26 +1,46 @@
 <% content_for :title, "IT Support Services#{ServicePage.area_suffix} | Thomas Information Technology" %>
 <% content_for :description, "Managed IT help desk, network, computer, software and account support for small businesses#{ServicePage.area_suffix}. Plans with response times you can hold us to." %>
 
-<div class="container py-5">
-  <h1 class="fw-bold mb-2">IT support services<%= ServicePage.area_suffix %></h1>
-  <p class="lead text-muted mb-4">
-    Everything a small business would otherwise need an in-house IT person for, handled through one help desk.
-  </p>
+<section class="page-hero">
+  <div class="container-xxl px-3 px-md-4">
+    <span class="eyebrow">Services</span>
+    <h1 class="display-6 fw-bold mt-3 mb-2">IT support services<%= ServicePage.area_suffix %></h1>
+    <p class="lead text-white-75 mb-0" style="max-width: 640px;">
+      Everything a small business would otherwise need an in-house IT person for, handled through one help desk.
+    </p>
+  </div>
+</section>
 
-  <div class="row g-4">
-    <% ServicePage::ALL.each do |service| %>
-      <div class="col-md-6 col-lg-4">
-        <div class="card h-100 p-4">
-          <i class="fas <%= service.icon %> fa-2x brand mb-3"></i>
-          <h2 class="h5"><%= link_to service.name, service_path(service.slug), class: "stretched-link text-decoration-none text-dark" %></h2>
-          <p class="text-muted small mb-0"><%= service.summary %></p>
+<section class="landing-section">
+  <div class="container-xxl px-3 px-md-4">
+    <div class="row g-4">
+      <% ServicePage::ALL.each do |service| %>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card card h-100">
+            <div class="card-body p-4">
+              <span class="feature-card__icon"><i class="fa-solid <%= service.icon %>"></i></span>
+              <h2 class="h5 fw-bold mt-3 mb-2">
+                <%= link_to service.name, service_path(service.slug), class: "stretched-link text-decoration-none text-body" %>
+              </h2>
+              <p class="text-muted small mb-3"><%= service.summary %></p>
+              <span class="small fw-semibold brand">Learn more <i class="fa-solid fa-arrow-right ms-1"></i></span>
+            </div>
+          </div>
         </div>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   </div>
+</section>
 
-  <div class="text-center mt-5">
-    <%= link_to "See plans and pricing", root_path(anchor: "plans"), class: "btn btn-primary btn-lg px-4 me-2" %>
-    <%= link_to "Talk to us", root_path(anchor: "contact"), class: "btn btn-outline-primary btn-lg px-4" %>
+<section class="pb-5">
+  <div class="container-xxl px-3 px-md-4">
+    <div class="landing-cta text-center">
+      <h2 class="fw-bold mb-2">One help desk for all of it</h2>
+      <p class="mb-4 text-white-75">Pick a plan with the response times your business needs, or talk to us first.</p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <%= link_to "See plans and pricing", root_path(anchor: "plans"), class: "btn btn-light btn-lg px-4 fw-semibold" %>
+        <%= link_to "Talk to us", root_path(anchor: "contact"), class: "btn btn-outline-light btn-lg px-4" %>
+      </div>
+    </div>
   </div>
-</div>
+</section>

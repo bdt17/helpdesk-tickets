@@ -18,4 +18,4 @@
 <% if @outcome == "canceled" %>
   <p>A personal call before the end date sometimes saves these.</p>
 <% end %>
-<p><%= link_to "Open reports", reports_index_url %></p>
+<%= email_button "Open reports", reports_index_url %>

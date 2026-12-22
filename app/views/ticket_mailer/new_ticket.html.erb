@@ -13,4 +13,4 @@
   <p style="white-space: pre-wrap;"><%= @ticket.description %></p>
 <% end %>
 
-<p><%= link_to "Open ticket", ticket_url(@ticket) %></p>
+<%= email_button "Open ticket", ticket_url(@ticket) %>

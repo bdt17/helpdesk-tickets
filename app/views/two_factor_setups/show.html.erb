@@ -1,39 +1,64 @@
 <% content_for :title, "Two-factor sign-in — Thomas IT Helpdesk" %>
-<div class="container py-4" style="max-width: 640px;">
-  <h1 class="mb-4">Two-factor sign-in</h1>
+<div class="container-xxl px-3 px-md-4 py-4" style="max-width: 760px;">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Account", edit_user_registration_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">Two-factor sign-in</li>
+    </ol>
+  </nav>
+  <h1 class="h3 fw-bold mb-1">Two-factor sign-in</h1>
+  <p class="text-muted small mb-4">A code from your phone, as well as your password, every time you sign in.</p>
 
   <% if current_user.two_factor_enabled? %>
-    <div class="card p-4 mb-4">
-      <p class="mb-2"><strong>On</strong> since <%= l(current_user.otp_enabled_at.to_date, format: :long) %>.</p>
-      <p class="mb-0">Backup codes left: <strong><%= current_user.backup_codes_remaining %></strong> of <%= TwoFactorAuthenticatable::BACKUP_CODE_COUNT %>.</p>
+    <div class="card dash-card p-4 mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <span class="auth-icon mb-0 bg-success-subtle text-success"><i class="fa-solid fa-shield-halved"></i></span>
+        <div>
+          <p class="mb-1"><strong>On</strong> since <%= l(current_user.otp_enabled_at.to_date, format: :long) %>.</p>
+          <p class="mb-0 small text-muted">Backup codes left: <strong class="text-body"><%= current_user.backup_codes_remaining %></strong> of <%= TwoFactorAuthenticatable::BACKUP_CODE_COUNT %>.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="card p-4">
-      <h2 class="h5">Make new backup codes</h2>
+    <div class="card dash-card p-4">
+      <h2 class="h6 fw-semibold mb-1">Make new backup codes</h2>
       <p class="small text-muted">Your old backup codes stop working. Enter a current code from your app to confirm.</p>
       <%= form_with url: two_factor_backup_codes_path, method: :post, class: "d-flex gap-2" do %>
-        <%= text_field_tag :code, nil, class: "form-control", required: true, autocomplete: "one-time-code",
-                           inputmode: "numeric", maxlength: 6, placeholder: "123456", "aria-label": "Authenticator code" %>
+        <%= text_field_tag :code, nil, class: "form-control otp-input", required: true, autocomplete: "one-time-code",
+                           inputmode: "numeric", maxlength: 6, placeholder: "123456", "aria-label": "Authenticator code", style: "max-width: 200px;" %>
         <%= submit_tag "Make new codes", class: "btn btn-outline-primary" %>
       <% end %>
     </div>
   <% else %>
-    <div class="card p-4">
-      <p>Staff accounts need a code from your phone as well as your password. This stops anyone who learns your password from seeing client tickets.</p>
-      <ol>
-        <li class="mb-2">Install an authenticator app on your phone: Google Authenticator, Microsoft Authenticator, 1Password, or similar.</li>
-        <li class="mb-2">In the app, add an account and scan this QR code:
-          <div class="my-3 p-2 bg-white d-inline-block border rounded" style="width: 220px;"><%= image_tag @qr_data_uri, alt: "QR code for your authenticator app", class: "img-fluid" %></div>
-          <div class="small text-muted">Can't scan? Type this key instead: <code class="user-select-all"><%= @secret.scan(/.{1,4}/).join(" ") %></code></div>
-        </li>
-        <li>Enter the 6-digit code the app shows:</li>
-      </ol>
-      <%= form_with url: two_factor_setup_path, method: :post, class: "d-flex gap-2" do %>
-        <%= text_field_tag :code, nil, class: "form-control form-control-lg", required: true, autofocus: true,
-                           autocomplete: "one-time-code", inputmode: "numeric", maxlength: 6, placeholder: "123456",
-                           "aria-label": "Authenticator code" %>
-        <%= submit_tag "Turn on", class: "btn btn-primary btn-lg" %>
-      <% end %>
+    <div class="card dash-card p-4">
+      <p class="mb-4">Staff accounts need a code from your phone as well as your password. This stops anyone who learns your password from seeing client tickets. It takes about a minute.</p>
+
+      <div class="d-grid gap-4">
+        <div class="step">
+          <span class="step__num">1</span>
+          <div class="pt-1">Install an authenticator app on your phone: Google Authenticator, Microsoft Authenticator, 1Password, or similar.</div>
+        </div>
+        <div class="step">
+          <span class="step__num">2</span>
+          <div class="pt-1">
+            In the app, add an account and scan this QR code:
+            <div class="my-3 p-2 bg-white border rounded" style="width: 220px;"><%= image_tag @qr_data_uri, alt: "QR code for your authenticator app", class: "img-fluid" %></div>
+            <div class="small text-muted">Can't scan? Type this key instead: <code class="user-select-all"><%= @secret.scan(/.{1,4}/).join(" ") %></code></div>
+          </div>
+        </div>
+        <div class="step">
+          <span class="step__num">3</span>
+          <div class="pt-1 flex-grow-1">
+            Enter the 6-digit code the app shows:
+            <%= form_with url: two_factor_setup_path, method: :post, class: "d-flex gap-2 mt-2" do %>
+              <%= text_field_tag :code, nil, class: "form-control form-control-lg otp-input", required: true, autofocus: true,
+                                 autocomplete: "one-time-code", inputmode: "numeric", maxlength: 6, placeholder: "123456",
+                                 "aria-label": "Authenticator code", style: "max-width: 220px;" %>
+              <%= submit_tag "Turn on", class: "btn btn-primary btn-lg" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
     </div>
   <% end %>
 </div>

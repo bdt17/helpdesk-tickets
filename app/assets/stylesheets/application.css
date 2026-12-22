@@ -482,3 +482,77 @@
   border-bottom: 1px solid #f1f2f4;
 }
 .health-list li:last-child { border-bottom: 0; }
+
+/* ---------- Public inner pages (services, help center) ---------- */
+
+.page-hero {
+  color: #fff;
+  padding: 3.5rem 0;
+  background:
+    radial-gradient(900px 300px at 90% -20%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(135deg, #0a5f8a 0%, var(--brand, #0984C0) 60%, #0aa0e0 100%);
+}
+.page-hero__icon {
+  flex-shrink: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 1.75rem;
+}
+@media (min-width: 768px) { .page-hero__icon { display: inline-flex; } }
+.breadcrumb--light .breadcrumb-item,
+.breadcrumb--light .breadcrumb-item a,
+.breadcrumb--light .breadcrumb-item + .breadcrumb-item::before { color: rgba(255, 255, 255, 0.8); }
+.breadcrumb--light .breadcrumb-item.active { color: #fff; }
+
+.check-list { list-style: none; padding: 0; }
+.check-list li { display: flex; gap: 0.65rem; padding: 0.45rem 0; border-bottom: 1px solid #f1f2f4; }
+.check-list li:last-child { border-bottom: 0; }
+.check-list i { color: #16a34a; margin-top: 0.3rem; }
+.help-search { max-width: 620px; }
+.help-search .input-group { box-shadow: 0 12px 30px rgba(3, 37, 65, 0.25); border-radius: 0.5rem; overflow: hidden; }
+.topic-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  background: rgba(9, 132, 192, 0.1);
+  color: var(--brand, #0984C0);
+}
+.article-body { line-height: 1.75; font-size: 1.02rem; }
+.article-body h2 { font-size: 1.25rem; font-weight: 700; margin: 1.75rem 0 0.75rem; }
+.article-body h2:first-child { margin-top: 0; }
+.article-body li { margin-bottom: 0.4rem; }
+.article-body > :last-child { margin-bottom: 0; }
+
+/* ---------- Billing / cancel ---------- */
+
+.reason-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.reason-option:hover { background: #f9fafb; }
+.reason-option:has(input:checked) { border-color: var(--brand, #0984C0); background: rgba(9, 132, 192, 0.06); }
+
+/* ---------- Two-factor ---------- */
+
+.otp-input { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.otp-input::placeholder { letter-spacing: 0.3em; }
+.backup-code {
+  padding: 0.5rem;
+  border: 1px dashed #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+}

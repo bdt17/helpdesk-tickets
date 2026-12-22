@@ -1,5 +1,11 @@
 <% content_for :title, "Edit article — Thomas IT Helpdesk" %>
-<div class="container py-4" style="max-width: 860px;">
-  <h1 class="mb-4">Edit help article</h1>
+<div class="container-xxl px-3 px-md-4 py-4" style="max-width: 960px;">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Help Center", articles_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+  </nav>
+  <h1 class="h3 fw-bold mb-4">Edit help article</h1>
   <%= render "form", article: @article %>
 </div>
