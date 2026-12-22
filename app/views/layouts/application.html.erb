@@ -116,7 +116,7 @@
                  nav_items << [ "Leads", leads_path ] if current_user.agent? || current_user.admin?
                  nav_items << [ "Reports", reports_index_path ] if current_user.agent? || current_user.admin?
                  nav_items << [ "Users", admin_users_path ] if current_user.admin?
-                 if current_user.client?
+                 if current_user.client? && Plan.billing_enabled?
                    nav_items << [ "Billing", billing_path ]
                    nav_items << [ "Team", team_path ] if current_user.org_owner?
                  end %>
@@ -161,7 +161,7 @@
       <% end %>
     <% end %>
 
-    <% if user_signed_in? && current_user.client? && current_user.organization&.payment_problem? %>
+    <% if Plan.billing_enabled? && user_signed_in? && current_user.client? && current_user.organization&.payment_problem? %>
       <%# Failed card (see Organization#payment_problem?). Shown on every
           page, not just /billing, since nobody visits billing unprompted. %>
       <div class="container mt-3">
@@ -238,7 +238,9 @@
             <h2 class="footer-heading">Company</h2>
             <ul class="list-unstyled small mb-0">
               <li><%= link_to "Help Center", articles_path %></li>
-              <li><%= link_to "Plans & pricing", root_path(anchor: "plans") %></li>
+              <% if Plan.billing_enabled? %>
+                <li><%= link_to "Plans & pricing", root_path(anchor: "plans") %></li>
+              <% end %>
               <li><%= link_to "Contact us", root_path(anchor: "contact") %></li>
               <% unless user_signed_in? %>
                 <li><%= link_to "Log in", new_user_session_path %></li>

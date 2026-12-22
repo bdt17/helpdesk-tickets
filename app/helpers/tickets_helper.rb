@@ -1,4 +1,11 @@
 module TicketsHelper
+  # Staff link from a helpdesk ticket to the matching ticket in the Network
+  # Swap app. NETWORK_SWAP_URL overrides the address (e.g. a custom domain).
+  def network_swap_ticket_url(number)
+    base = ENV.fetch("NETWORK_SWAP_URL", "https://network-swap-app.onrender.com").chomp("/")
+    "#{base}/swaps/#{ERB::Util.url_encode(number)}"
+  end
+
   STATUS_BADGE_CLASSES = {
     "open" => "bg-primary",
     "in_progress" => "bg-info text-dark",

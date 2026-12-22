@@ -431,4 +431,39 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, "Not assigned yet"
     assert_not_includes @response.body, "Assigned to Unassigned"
   end
+
+  test "a Network Swap ticket number can be added as 123, #123 or Swap #123" do
+    sign_in users(:client)
+    [ "123", "#123", "Swap #123", " swap ticket 123 " ].each do |entry|
+      post tickets_url, params: { ticket: { title: "Linked", description: "x", swap_ticket_number: entry } }
+      assert_equal "123", Ticket.order(:id).last.swap_ticket_number, entry
+    end
+
+    assert_no_difference "Ticket.count" do
+      post tickets_url, params: { ticket: { title: "Bad ref", description: "x", swap_ticket_number: "abc" } }
+    end
+    assert_response :unprocessable_entity
+    assert_includes response.body, "should be a Network Swap ticket number"
+  end
+
+  test "staff can search by Network Swap number and follow the link to it" do
+    ticket = tickets(:one)
+    ticket.update!(swap_ticket_number: "4821")
+
+    sign_in users(:agent)
+    get tickets_url, params: { q: "swap #4821" }
+    assert_select "a[href=?]", ticket_path(ticket)
+    assert_includes response.body, "Swap #4821"
+
+    get ticket_url(ticket)
+    assert_select "a[href=?]", "https://network-swap-app.onrender.com/swaps/4821"
+  end
+
+  test "clients see the Network Swap number but no link into the staff app" do
+    sign_in users(:client)
+    post tickets_url, params: { ticket: { title: "Mine", description: "x", swap_ticket_number: "77" } }
+    get ticket_url(Ticket.order(:id).last)
+    assert_includes response.body, "Ticket #77"
+    assert_select "a[href*='network-swap-app']", count: 0
+  end
 end

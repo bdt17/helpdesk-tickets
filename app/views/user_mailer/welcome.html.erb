@@ -12,7 +12,9 @@
   take it from there.
 </p>
 
+<% if Plan.billing_enabled? %>
 <p>
   Whenever you're ready to set up a support plan, you can do that from
   <%= link_to "your billing page", billing_url %>.
 </p>
+<% end %>

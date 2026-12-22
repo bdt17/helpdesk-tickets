@@ -16,7 +16,7 @@ class ReportsController < ApplicationController
     @csat_average = rated.average(:satisfaction_rating)&.round(2)
 
     if current_user.admin?
-      @revenue = revenue_summary
+      @revenue = revenue_summary if Plan.billing_enabled?
       @health = system_health
       @profit_month = params[:month] == "last" ? 1.month.ago.to_date : Date.current
       @profitability = client_profitability(@profit_month.all_month)

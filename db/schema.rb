@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_003033) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_012900) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -281,11 +281,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_003033) do
     t.text "satisfaction_comment"
     t.integer "satisfaction_rating"
     t.string "status", default: "open", null: false
+    t.string "swap_ticket_number"
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "user_id"
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
     t.index ["due_at"], name: "index_tickets_on_due_at"
+    t.index ["swap_ticket_number"], name: "index_tickets_on_swap_ticket_number"
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 

@@ -147,6 +147,18 @@
           <dd><span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %></span></dd>
           <dt>Category</dt>
           <dd><%= @ticket.category&.humanize || content_tag(:span, "Uncategorized", class: "text-muted") %></dd>
+          <% if @ticket.swap_ticket_number %>
+            <dt>Network Swap</dt>
+            <dd>
+              <% if current_user.staff? %>
+                <%= link_to network_swap_ticket_url(@ticket.swap_ticket_number), target: "_blank", rel: "noopener", class: "text-decoration-none" do %>
+                  Ticket #<%= @ticket.swap_ticket_number %> <i class="fa-solid fa-arrow-up-right-from-square small"></i>
+                <% end %>
+              <% else %>
+                Ticket #<%= @ticket.swap_ticket_number %>
+              <% end %>
+            </dd>
+          <% end %>
           <dt>Requester</dt>
           <dd class="text-break">
             <%= @ticket.user&.email || "unknown" %>

@@ -126,7 +126,11 @@ class TicketsController < ApplicationController
       # production and this is the one pattern that behaves the same on
       # both.
       term = "%#{params[:q].downcase}%"
-      scope = scope.where("LOWER(title) LIKE :term OR LOWER(description) LIKE :term", term: term)
+      # "123", "#123" or "swap 123" also finds the ticket linked to
+      # Network Swap ticket 123.
+      swap_number = params[:q].strip[/\A(?:swap\s*)?#?\s*(\d+)\z/i, 1]
+      scope = scope.where("LOWER(title) LIKE :term OR LOWER(description) LIKE :term OR swap_ticket_number = :swap",
+                          term: term, swap: swap_number.to_s)
     end
 
     scope
@@ -154,7 +158,7 @@ class TicketsController < ApplicationController
   end
 
   def ticket_params
-    permitted = params.require(:ticket).permit(:title, :description, :category, attachments: [])
+    permitted = params.require(:ticket).permit(:title, :description, :category, :swap_ticket_number, attachments: [])
     if current_user.staff?
       permitted.merge!(params.require(:ticket).permit(:status, :priority, :assignee_id))
     elsif action_name == "create"

@@ -12,6 +12,7 @@
 # but not touch it.
 class BillingController < ApplicationController
   before_action :authenticate_user!
+  before_action :require_billing_enabled!
   before_action :require_client!
 
   def show

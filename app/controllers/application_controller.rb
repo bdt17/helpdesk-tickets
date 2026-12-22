@@ -25,6 +25,12 @@ class ApplicationController < ActionController::Base
 
   # Gate for internal-only pages (staff rosters, reports, etc.) now that
   # self-service sign up lets outside clients hold real accounts.
+  # Billing and cancellation pages only exist while paid plans are on
+  # (see Plan.billing_enabled?).
+  def require_billing_enabled!
+    redirect_to dashboard_path unless Plan.billing_enabled?
+  end
+
   def require_staff!
     return if current_user&.agent? || current_user&.admin?
 

@@ -35,7 +35,7 @@
         </div>
       <% end %>
 
-      <% if resource.client? && resource.org_owner? %>
+      <% if Plan.billing_enabled? && resource.client? && resource.org_owner? %>
         <div class="card dash-card">
           <div class="card-body">
             <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-credit-card text-muted me-1"></i> Plan &amp; billing</h2>

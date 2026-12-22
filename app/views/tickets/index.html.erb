@@ -33,7 +33,7 @@
         <%= label_tag :q, "Search", class: "form-label small mb-1" %>
         <div class="input-group input-group-sm">
           <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
-          <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Title or description" %>
+          <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Title, description or Swap #" %>
         </div>
       </div>
       <div class="col-6 col-md-2">
@@ -87,6 +87,9 @@
                 <td>
                   <%= link_to ticket_path(ticket), class: "text-decoration-none fw-semibold" do %>
                     <span class="text-muted fw-normal">#<%= ticket.id %></span> <%= ticket.title %>
+                    <% if ticket.swap_ticket_number %>
+                      <span class="badge bg-light text-secondary border fw-normal ms-1" title="Network Swap ticket">Swap #<%= ticket.swap_ticket_number %></span>
+                    <% end %>
                   <% end %>
                   <% if staff && ticket.user %>
                     <div class="small text-muted"><%= ticket.user.organization&.name.presence || ticket.user.email %></div>

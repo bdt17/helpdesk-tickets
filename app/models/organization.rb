@@ -69,7 +69,10 @@ class Organization < ApplicationRecord
   # just the owner, no invited seats - the same floor
   # User#max_ticket_priority uses: a plan actually has to be bought to
   # unlock anything beyond the bare minimum.
+  # nil = no cap (billing switched off, see Plan.billing_enabled?).
   def max_seats
+    return nil unless Plan.billing_enabled?
+
     subscribed? ? (plan_definition&.max_seats || 1) : 1
   end
 
@@ -78,6 +81,6 @@ class Organization < ApplicationRecord
   end
 
   def seats_available?
-    seats_used < max_seats
+    max_seats.nil? || seats_used < max_seats
   end
 end

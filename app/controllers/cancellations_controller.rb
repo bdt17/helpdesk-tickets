@@ -11,6 +11,7 @@
 # away - the webhook that follows sets the same value.
 class CancellationsController < ApplicationController
   before_action :authenticate_user!
+  before_action :require_billing_enabled!
   before_action :require_subscribed_owner!
 
   def new

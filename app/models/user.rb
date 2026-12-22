@@ -86,7 +86,7 @@ class User < ApplicationRecord
   # unsubscribed client (never paid, or lapsed) doesn't get the "high"
   # ceiling Basic itself has to be purchased to unlock.
   def max_ticket_priority
-    return "critical" unless client?
+    return "critical" unless client? && Plan.billing_enabled?
 
     subscribed? ? (plan_definition&.max_priority || "medium") : "medium"
   end
@@ -95,7 +95,7 @@ class User < ApplicationRecord
   # shared across the whole organization the same way seats are. nil means
   # unlimited - every non-client role, and plans with no cap.
   def monthly_ticket_limit
-    return nil unless client?
+    return nil unless client? && Plan.billing_enabled?
 
     subscribed? ? plan_definition&.monthly_ticket_limit : Plan.free_tickets_per_month
   end

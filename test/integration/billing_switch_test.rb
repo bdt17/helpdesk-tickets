@@ -1,0 +1,57 @@
+require "test_helper"
+
+# Billing is off unless BILLING_ENABLED=true: the helpdesk is then a free
+# ticket portal with no pricing, Billing page or plan limits.
+class BillingSwitchTest < ActionDispatch::IntegrationTest
+  test "billing is off by default" do
+    ENV.delete("BILLING_ENABLED")
+    assert_not Plan.billing_enabled?
+  ensure
+    ENV["BILLING_ENABLED"] = "true"
+  end
+
+  test "no pricing on the homepage or in the footer" do
+    with_billing_disabled do
+      get root_url
+      assert_response :success
+      assert_select "#plans", count: 0
+      assert_not_includes response.body, "Plans &amp; pricing"
+    end
+  end
+
+  test "clients get no Billing link, and the billing and cancel pages send them to the dashboard" do
+    with_billing_disabled do
+      sign_in users(:client)
+      get dashboard_url
+      assert_select "a.nav-link[href=?]", billing_path, count: 0
+
+      get billing_url
+      assert_redirected_to dashboard_url
+      get billing_cancel_url
+      assert_redirected_to dashboard_url
+    end
+  end
+
+  test "clients can file as many tickets as they need, at any urgency" do
+    with_billing_disabled do
+      client = users(:client)
+      sign_in client
+      3.times do |i|
+        assert_difference "Ticket.count", 1 do
+          post tickets_url, params: { ticket: { title: "Request #{i}", description: "Details", priority: "critical" } }
+        end
+      end
+      assert_equal "critical", Ticket.order(:id).last.priority
+      assert_nil client.monthly_ticket_limit
+    end
+  end
+
+  test "admins don't see the revenue section on reports" do
+    with_billing_disabled do
+      sign_in users(:admin)
+      get reports_index_url
+      assert_response :success
+      assert_not_includes response.body, "Revenue"
+    end
+  end
+end

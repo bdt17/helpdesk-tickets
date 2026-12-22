@@ -14,7 +14,7 @@ class ServicePage
     Definition.new(
       slug: "managed-it-help-desk", name: "Managed IT Help Desk", icon: "fa-headset",
       headline: "An IT help desk for your business, without hiring an IT team",
-      summary: "Your staff open a ticket, a real technician picks it up, and you get response times written into your plan.",
+      summary: "Your staff open a ticket, a real technician picks it up, and you get response times you can hold us to.",
       includes: [
         "Ticket tracking so nothing gets lost in an inbox",
         "Response-time commitments by priority, escalated when missed",
