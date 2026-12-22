@@ -1,0 +1,4 @@
+<% if EmailToTicket.enabled? && !@recipient.staff? -%>
+--- Reply above this line to add to ticket #<%= @ticket.id %> ---
+
+<% end -%>

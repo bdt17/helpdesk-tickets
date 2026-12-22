@@ -102,6 +102,9 @@ case-insensitive on both SQLite (dev/test) and PostgreSQL (production).
 How to check the production database's backup protection on Render, restore
 from it, and take a manual backup: [docs/BACKUPS.md](docs/BACKUPS.md).
 
+Email-to-ticket (clients email support@ to open or reply to tickets) is off
+until it is set up: [docs/EMAIL_TO_TICKET.md](docs/EMAIL_TO_TICKET.md).
+
 ## Running locally
 
 ```
