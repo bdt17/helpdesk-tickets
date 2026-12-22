@@ -54,6 +54,14 @@ class Plan
   # stripe:setup_retention_coupon`; unset = no offer, straight to cancel.
   RETENTION_OFFER = "50% off your next 2 months".freeze
 
+  # Master switch for paid plans. Off (the default) means the helpdesk is
+  # a free ticket portal for clients and sales: no pricing, no Billing
+  # page, and no plan limits on tickets, priority or seats. Set
+  # BILLING_ENABLED=true to bring the Stripe plans back.
+  def self.billing_enabled?
+    ENV["BILLING_ENABLED"] == "true"
+  end
+
   def self.retention_coupon_id
     ENV["STRIPE_RETENTION_COUPON"].presence
   end

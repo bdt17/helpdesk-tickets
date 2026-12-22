@@ -21,7 +21,7 @@
   <p>By type: <%= @stats[:by_category].map { |category, count| "#{category} (#{count})" }.join(", ") %></p>
 <% end %>
 <% if @stats[:filed].zero? %>
-  <p>A quiet month - no new issues. Your plan stays on standby so the next problem gets handled fast.</p>
+  <p>A quiet month - no new issues. We're on standby, so the next problem gets handled fast.</p>
 <% end %>
 <%= email_button "See every ticket", tickets_url %>
 <p>Thanks for trusting us with your IT.<br>Thomas Information Technology</p>

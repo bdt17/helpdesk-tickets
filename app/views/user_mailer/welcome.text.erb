@@ -6,5 +6,7 @@ File your first ticket any time you run into a hardware, software,
 network, or access issue, and our team will take it from there:
 <%= new_ticket_url %>
 
+<% if Plan.billing_enabled? -%>
 Whenever you're ready to set up a support plan, you can do that from
 your billing page: <%= billing_url %>
+<% end -%>

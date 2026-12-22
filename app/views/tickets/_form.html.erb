@@ -45,6 +45,17 @@
   </div>
 
   <div class="form-group mb-3">
+    <%= f.label :swap_ticket_number, class: "form-label fw-semibold" do %>
+      Network Swap ticket # <span class="fw-normal text-muted">(optional)</span>
+    <% end %>
+    <div class="input-group" style="max-width: 260px;">
+      <span class="input-group-text">#</span>
+      <%= f.text_field :swap_ticket_number, class: "form-control", inputmode: "numeric", maxlength: 20, placeholder: "123" %>
+    </div>
+    <div class="form-text">If this is about a Network Swap ticket, enter its number to link the two.</div>
+  </div>
+
+  <div class="form-group mb-3">
     <%= f.label :attachments, "Attachments", class: "form-label fw-semibold" %>
     <%= f.file_field :attachments, multiple: true, class: "form-control" %>
     <div class="form-text">

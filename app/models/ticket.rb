@@ -23,6 +23,11 @@ class Ticket < ApplicationRecord
   validates :title, presence: true
   validates :category, inclusion: { in: CATEGORIES }, allow_nil: true
   validates :satisfaction_rating, inclusion: { in: 1..5 }, allow_nil: true
+
+  # The related ticket in the Network Swap app. People paste it as "123",
+  # "#123" or "Swap #123"; only the number is kept.
+  normalizes :swap_ticket_number, with: ->(value) { value.to_s.strip.sub(/\A(swap(\s*ticket)?)?\s*#?\s*/i, "").presence }
+  validates :swap_ticket_number, format: { with: /\A\d{1,9}\z/, message: "should be a Network Swap ticket number, like 123" }, allow_nil: true
   validate :priority_allowed_by_plan, if: :will_save_change_to_priority?
   validate :within_monthly_ticket_limit, on: :create
   validate :attachments_are_valid, if: -> { attachments.attached? }

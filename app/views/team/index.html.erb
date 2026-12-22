@@ -3,17 +3,20 @@
 <div class="container-xxl px-3 px-md-4 py-4" style="max-width: 860px;">
   <nav aria-label="breadcrumb" class="mb-2">
     <ol class="breadcrumb small mb-0">
-      <li class="breadcrumb-item"><%= link_to "Billing", billing_path, class: "text-decoration-none" %></li>
+      <% if Plan.billing_enabled? %>
+        <li class="breadcrumb-item"><%= link_to "Billing", billing_path, class: "text-decoration-none" %></li>
+      <% end %>
       <li class="breadcrumb-item active" aria-current="page">Team</li>
     </ol>
   </nav>
   <h1 class="h3 fw-bold mb-1">Team</h1>
   <p class="text-muted small mb-4">
-    <%= @organization.name %> &middot; <%= @organization.plan_definition&.name || "No plan yet" %>
+    <%= @organization.name %><% if Plan.billing_enabled? %> &middot; <%= @organization.plan_definition&.name || "No plan yet" %><% end %>
   </p>
 
   <% pct = @organization.max_seats.to_i.positive? ? (@organization.seats_used * 100.0 / @organization.max_seats).clamp(0, 100).round : 0 %>
   <div class="card dash-card p-4 mb-4">
+    <% if @organization.max_seats %>
     <div class="d-flex justify-content-between small mb-1">
       <span class="fw-semibold">Seats</span>
       <span class="text-muted"><%= @organization.seats_used %> of <%= @organization.max_seats %> seats used</span>
@@ -21,6 +24,9 @@
     <div class="progress mb-4" style="height: 8px;" role="progressbar" aria-label="Seats used" aria-valuenow="<%= @organization.seats_used %>" aria-valuemin="0" aria-valuemax="<%= @organization.max_seats %>">
       <div class="progress-bar <%= "bg-warning" if pct >= 100 %>" style="width: <%= pct %>%"></div>
     </div>
+    <% else %>
+    <p class="small text-muted mb-4"><%= pluralize(@organization.seats_used, "person") %> on this account.</p>
+    <% end %>
 
     <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-user-plus text-muted me-1"></i> Invite a teammate</h2>
     <% if @organization.seats_available? %>
@@ -28,7 +34,7 @@
         <%= f.email_field :email, class: "form-control", placeholder: "teammate@company.com", required: true %>
         <%= f.submit "Invite", class: "btn btn-primary text-nowrap" %>
       <% end %>
-      <small class="text-muted d-block mt-2">They'll get an email to set their own password and share this organization's plan.</small>
+      <small class="text-muted d-block mt-2">They'll get an email to set their own password and share this organization's<%= Plan.billing_enabled? ? " plan" : " tickets" %>.</small>
     <% else %>
       <p class="text-muted mb-0">
         You've used all <%= @organization.max_seats %> seats on the

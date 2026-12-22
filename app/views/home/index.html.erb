@@ -8,7 +8,7 @@
       "@type" => "ProfessionalService",
       "name" => "Thomas Information Technology",
       "url" => public_url(root_path),
-      "description" => "Managed IT help desk and support plans for small businesses.",
+      "description" => "Managed IT help desk and ticket portal for small businesses.",
       "areaServed" => ServicePage.service_area
     }.compact.to_json.html_safe %>
   </script>
@@ -31,14 +31,16 @@
             <% if user_signed_in? %>
               <%= link_to "Go to Dashboard", dashboard_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
             <% else %>
-              <%= link_to "Get started free", new_user_registration_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
+              <%= link_to "Create a free account", new_user_registration_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
             <% end %>
             <a href="#contact" class="btn btn-outline-light btn-lg px-4">Talk to us first</a>
           </div>
           <ul class="list-unstyled hero-points small mb-0">
-            <li><i class="fa-solid fa-check"></i> Response times written into every plan</li>
+            <li><i class="fa-solid fa-check"></i> Response times you can hold us to</li>
             <li><i class="fa-solid fa-check"></i> Real technicians, not a chatbot</li>
-            <% if Plan.free_tickets_per_month.positive? %>
+            <% if !Plan.billing_enabled? %>
+              <li><i class="fa-solid fa-check"></i> Free to use, no card required</li>
+            <% elsif Plan.free_tickets_per_month.positive? %>
               <li><i class="fa-solid fa-check"></i> Try it free, no card required</li>
             <% end %>
           </ul>
@@ -112,7 +114,7 @@
           <div class="feature-card feature-card--cta card h-100">
             <div class="card-body p-4 d-flex flex-column justify-content-center">
               <h3 class="h5 fw-bold mb-2">Not sure what you need?</h3>
-              <p class="small mb-3">Tell us what's breaking and we'll suggest a plan that fits.</p>
+              <p class="small mb-3">Tell us what's breaking and we'll get you sorted.</p>
               <div><a href="#contact" class="btn btn-light btn-sm fw-semibold">Talk to us <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
             </div>
           </div>
@@ -131,7 +133,7 @@
       <div class="row g-4">
         <% [
              [ "fa-ticket", "Open a ticket", "Describe the problem in the portal and attach screenshots. Pick how urgent it is." ],
-             [ "fa-user-gear", "A technician picks it up", "A real person responds within your plan's response time and keeps you updated by email." ],
+             [ "fa-user-gear", "A technician picks it up", "A real person responds within the response time for its urgency and keeps you updated by email." ],
              [ "fa-circle-check", "Back to work", "We fix it, confirm with you, and you rate how we did. Everything stays on record." ]
            ].each_with_index do |(icon, title, body), i| %>
           <div class="col-md-4">
@@ -148,7 +150,8 @@
     </div>
   </section>
 
-  <%# ---------- Plans ---------- %>
+  <%# ---------- Plans (only while paid plans are on) ---------- %>
+  <% if Plan.billing_enabled? %>
   <section class="landing-section" id="plans">
     <div class="container-xxl px-3 px-md-4">
       <div class="section-head">
@@ -189,13 +192,16 @@
       </p>
     </div>
   </section>
+  <% end %>
 
   <%# ---------- CTA ---------- %>
   <section class="pb-5">
     <div class="container-xxl px-3 px-md-4">
       <div class="landing-cta text-center">
         <h2 class="fw-bold mb-2">Ready to stop firefighting IT issues yourself?</h2>
-        <% if Plan.free_tickets_per_month.positive? %>
+        <% if !Plan.billing_enabled? %>
+          <p class="mb-4 text-white-75">Create a free account and open a ticket in under a minute - no card required.</p>
+        <% elsif Plan.free_tickets_per_month.positive? %>
           <p class="mb-4 text-white-75">
             Try us first: create a free account and your first
             <%= Plan.free_tickets_per_month == 1 ? "ticket" : "#{Plan.free_tickets_per_month} tickets" %>
@@ -218,7 +224,7 @@
           <span class="eyebrow eyebrow--brand">Contact</span>
           <h2 class="fw-bold mt-2">Talk to us</h2>
           <p class="text-muted">
-            Tell us a bit about your team and what's breaking. We'll get back to you with a plan and a quote.
+            Tell us a bit about your team and what's breaking. We'll get back to you quickly.
           </p>
           <ul class="list-unstyled contact-points mb-0">
             <li><i class="fa-solid fa-reply"></i> A real person reads every message</li>

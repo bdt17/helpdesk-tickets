@@ -36,9 +36,10 @@
   <div class="container-xxl px-3 px-md-4">
     <div class="landing-cta text-center">
       <h2 class="fw-bold mb-2">One help desk for all of it</h2>
-      <p class="mb-4 text-white-75">Pick a plan with the response times your business needs, or talk to us first.</p>
+      <p class="mb-4 text-white-75"><%= Plan.billing_enabled? ? "Pick a plan with the response times your business needs, or talk to us first." : "Open a ticket and a real person picks it up, or talk to us first." %></p>
       <div class="d-flex justify-content-center gap-2 flex-wrap">
-        <%= link_to "See plans and pricing", root_path(anchor: "plans"), class: "btn btn-light btn-lg px-4 fw-semibold" %>
+        <% cta_label, cta_path = Plan.billing_enabled? ? [ "See plans and pricing", root_path(anchor: "plans") ] : [ "Open a ticket", new_ticket_path ] %>
+          <%= link_to cta_label, cta_path, class: "btn btn-light btn-lg px-4 fw-semibold" %>
         <%= link_to "Talk to us", root_path(anchor: "contact"), class: "btn btn-outline-light btn-lg px-4" %>
       </div>
     </div>
