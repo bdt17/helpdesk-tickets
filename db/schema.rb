@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_221211) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_003033) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -37,6 +37,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_221211) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "announcements", force: :cascade do |t|
+    t.text "message", null: false
+    t.string "level", default: "info", null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "expires_at"
+    t.integer "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active", "expires_at"], name: "index_announcements_on_active_and_expires_at"
+    t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -94,6 +106,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_221211) do
     t.datetime "updated_at", null: false
     t.index ["stripe_customer_id"], name: "index_organizations_on_stripe_customer_id", unique: true
     t.index ["stripe_subscription_id"], name: "index_organizations_on_stripe_subscription_id", unique: true
+  end
+
+  create_table "saved_replies", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -312,6 +331,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_221211) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "announcements", "users", column: "created_by_id"
   add_foreign_key "comments", "tickets"
   add_foreign_key "comments", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

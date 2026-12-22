@@ -1,0 +1,11 @@
+<% content_for :title, "Edit saved reply — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4" style="max-width: 760px;">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Saved replies", saved_replies_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    </ol>
+  </nav>
+  <h1 class="h3 fw-bold mb-4">Edit saved reply</h1>
+  <div class="card dash-card"><div class="card-body p-4"><%= render "form", saved_reply: @saved_reply %></div></div>
+</div>

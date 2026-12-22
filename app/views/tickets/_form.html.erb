@@ -12,13 +12,15 @@
 
   <div class="form-group mb-3">
     <%= f.label :title, "Summary", class: "form-label fw-semibold" %>
-    <%= f.text_field :title, class: "form-control", required: true, placeholder: "e.g. Laptop won't connect to the office Wi-Fi" %>
+    <%= f.text_field :title, class: "form-control", required: true, placeholder: "e.g. Laptop won't connect to the office Wi-Fi",
+                     data: (ticket.persisted? ? {} : { article_suggestions_target: "input", action: "input->article-suggestions#changed" }) %>
   </div>
 
   <div class="form-group mb-3">
     <%= f.label :description, "Details", class: "form-label fw-semibold" %>
     <%= f.text_area :description, class: "form-control", rows: 6,
-                    placeholder: "What happened, any error messages, and what you've already tried." %>
+                    placeholder: "What happened, any error messages, and what you've already tried.",
+                    data: (ticket.persisted? ? {} : { article_suggestions_target: "input", action: "input->article-suggestions#changed" }) %>
   </div>
 
   <% unless ticket.persisted? || current_user.staff? %>

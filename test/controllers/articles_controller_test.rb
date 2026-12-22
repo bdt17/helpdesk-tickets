@@ -94,4 +94,19 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
     get new_ticket_url
     assert_select "a[href=?]", articles_path
   end
+
+  test "suggest returns matching published articles as an HTML fragment" do
+    post suggest_articles_url, params: { q: "wifi is slow, Wi-Fi keeps dropping" }
+    assert_response :success
+    assert_select "a[href=?]", article_path(@published)
+    assert_no_match "<html", response.body
+  end
+
+  test "suggest returns nothing for short or unmatched text, and never drafts" do
+    post suggest_articles_url, params: { q: "help" }
+    assert_equal "", response.body.strip
+
+    post suggest_articles_url, params: { q: "secret draft not ready" }
+    assert_select "a[href=?]", article_path(@draft), count: 0
+  end
 end

@@ -1,8 +1,8 @@
 # The public help center (/help). Anyone can read published articles;
 # staff also see drafts and are the only ones who can write or edit.
 class ArticlesController < ApplicationController
-  before_action :authenticate_user!, except: [ :index, :show ]
-  before_action :require_staff!, except: [ :index, :show ]
+  before_action :authenticate_user!, except: [ :index, :show, :suggest ]
+  before_action :require_staff!, except: [ :index, :show, :suggest ]
   before_action :set_article, only: [ :show, :edit, :update, :destroy ]
 
   def index
@@ -13,6 +13,14 @@ class ArticlesController < ApplicationController
       articles = articles.where("LOWER(title) LIKE :p OR LOWER(body) LIKE :p", p: pattern)
     end
     @articles_by_category = articles.order(:title).group_by(&:category)
+  end
+
+  # Help articles matching what someone is typing into a new ticket, as an
+  # HTML fragment the article-suggestions Stimulus controller drops into the
+  # page. Published articles only, so it reveals nothing /help doesn't.
+  def suggest
+    @suggestions = params[:q].to_s.length >= 8 ? Article.suggestions_for(params[:q].to_s.first(500)) : []
+    render partial: "articles/suggestions", locals: { articles: @suggestions }
   end
 
   def show

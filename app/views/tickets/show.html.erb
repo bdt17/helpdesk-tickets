@@ -100,9 +100,25 @@
 
       <div class="card dash-card mt-3">
         <div class="card-body">
-          <%= form_with model: [ @ticket, @comment ] do |f| %>
-            <%= f.label :body, "Add a comment", class: "form-label fw-semibold" %>
-            <%= f.text_area :body, class: "form-control mb-3", rows: 4, required: true,
+          <%= form_with model: [ @ticket, @comment ], data: (@saved_replies ? { controller: "saved-reply", saved_reply_replies_value: @saved_replies.to_h { |r| [ r.id.to_s, r.body ] }.to_json } : {}) do |f| %>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <%= f.label :body, "Add a comment", class: "form-label fw-semibold mb-0" %>
+              <% if @saved_replies %>
+                <div class="d-flex align-items-center gap-2">
+                  <% if @saved_replies.any? %>
+                    <select class="form-select form-select-sm" style="max-width: 240px;" aria-label="Insert a saved reply"
+                            data-action="change->saved-reply#insert">
+                      <option value="">Insert a saved reply…</option>
+                      <% @saved_replies.each do |reply| %>
+                        <option value="<%= reply.id %>"><%= reply.title %></option>
+                      <% end %>
+                    </select>
+                  <% end %>
+                  <%= link_to @saved_replies.any? ? "Manage" : "Set up saved replies", saved_replies_path, class: "small text-decoration-none text-nowrap" %>
+                </div>
+              <% end %>
+            </div>
+            <%= f.text_area :body, class: "form-control mb-3", rows: 4, required: true, data: { saved_reply_target: "body" },
                             placeholder: staff ? "Reply to the client, or add an internal note…" : "Add details or reply to the support team…" %>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               <% if staff %>

@@ -1,0 +1,49 @@
+<% content_for :title, "Saved replies — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Saved replies</h1>
+    <p class="text-muted small mb-0">Standard answers any staff member can insert into a ticket comment, then edit before posting.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <% if @saved_replies.any? %>
+        <div class="d-grid gap-3">
+          <% @saved_replies.each do |reply| %>
+            <div class="card dash-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <h2 class="h6 fw-semibold mb-0"><%= reply.title %></h2>
+                  <div class="d-flex gap-1">
+                    <%= link_to edit_saved_reply_path(reply), class: "btn btn-sm btn-light border", "aria-label": "Edit #{reply.title}" do %>
+                      <i class="fa-solid fa-pen"></i>
+                    <% end %>
+                    <%= button_to saved_reply_path(reply), method: :delete, class: "btn btn-sm btn-light border text-danger", "aria-label": "Delete #{reply.title}",
+                                  form: { data: { turbo_confirm: "Delete the saved reply \"#{reply.title}\"?" } } do %>
+                      <i class="fa-solid fa-trash"></i>
+                    <% end %>
+                  </div>
+                </div>
+                <div class="small text-muted ticket-body"><%= simple_format(reply.body.truncate(400)) %></div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="card dash-card empty-state">
+          <i class="fa-regular fa-comment-dots text-muted"></i>
+          <p class="fw-semibold mb-1">No saved replies yet</p>
+          <p class="small text-muted mb-0">Add answers you type often, like password resets or VPN setup.</p>
+        </div>
+      <% end %>
+    </div>
+    <div class="col-lg-5">
+      <div class="card dash-card sticky-lg-top" style="top: 1.5rem;">
+        <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-plus text-muted me-1"></i> New saved reply</h2></div>
+        <div class="card-body">
+          <%= render "form", saved_reply: @saved_reply %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

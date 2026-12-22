@@ -1,0 +1,20 @@
+<%= form_with model: saved_reply do |f| %>
+  <% if saved_reply.errors.any? %>
+    <div class="alert alert-danger small"><%= saved_reply.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div class="mb-3">
+    <%= f.label :title, "Name", class: "form-label small fw-semibold" %>
+    <%= f.text_field :title, class: "form-control", required: true, maxlength: 100, placeholder: "e.g. Password reset steps" %>
+  </div>
+  <div class="mb-3">
+    <%= f.label :body, "Reply text", class: "form-label small fw-semibold" %>
+    <%= f.text_area :body, class: "form-control", rows: 6, required: true, maxlength: 5000,
+                    placeholder: "The text that gets inserted into the comment box. You can edit it before posting." %>
+  </div>
+  <div class="d-flex justify-content-end gap-2">
+    <% if saved_reply.persisted? %>
+      <%= link_to "Cancel", saved_replies_path, class: "btn btn-link text-muted text-decoration-none" %>
+    <% end %>
+    <%= f.submit saved_reply.persisted? ? "Save changes" : "Add saved reply", class: "btn btn-primary px-4" %>
+  </div>
+<% end %>
