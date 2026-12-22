@@ -106,5 +106,40 @@ module Admin
       get root_url
       assert_select "nav a[href=?]", admin_users_path, count: 0
     end
+
+    test "an account that was never used can be deleted" do
+      unused = User.create!(email: "typo@thomasit.com", password: "password1234", role: "agent")
+      sign_in users(:admin)
+      get admin_users_url
+      assert_select "form[action=?] input[name=_method][value=delete]", admin_user_path(unused)
+
+      assert_difference "User.count", -1 do
+        delete admin_user_url(unused)
+      end
+      assert_redirected_to admin_users_url
+    end
+
+    test "accounts with tickets, comments or time can only be disabled" do
+      agent = users(:agent)
+      tickets(:one).update!(assignee: agent)
+      sign_in users(:admin)
+      get admin_users_url
+      assert_select "form[action=?] input[name=_method][value=delete]", admin_user_path(agent), count: 0
+
+      assert_no_difference "User.count" do
+        delete admin_user_url(agent)
+      end
+      assert_match "can only be disabled", flash[:alert]
+    end
+
+    test "admins can't delete themselves, and others can't delete anyone" do
+      sign_in users(:admin)
+      assert_no_difference("User.count") { delete admin_user_url(users(:admin)) }
+
+      unused = User.create!(email: "unused@thomasit.com", password: "password1234", role: "employee")
+      sign_out :user
+      sign_in users(:agent)
+      assert_no_difference("User.count") { delete admin_user_url(unused) }
+    end
   end
 end

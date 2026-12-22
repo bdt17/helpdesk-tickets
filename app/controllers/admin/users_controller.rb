@@ -13,7 +13,7 @@ module Admin
 
     before_action :authenticate_user!
     before_action :require_admin!
-    before_action :set_user, only: :update
+    before_action :set_user, only: [ :update, :destroy ]
 
     def index
       @role = params[:role].presence_in(User.roles.keys)
@@ -23,6 +23,7 @@ module Admin
       users = users.where("email LIKE ?", "%#{User.sanitize_sql_like(@query.downcase)}%") if @query.present?
       @users = users.limit(200)
       @counts = User.group(:role).count
+      @ids_with_history = User.ids_with_history
     end
 
     def create
@@ -56,6 +57,20 @@ module Admin
 
       @user.update!(attrs)
       redirect_to admin_users_path, notice: "Updated #{@user.email}."
+    end
+
+    # Only for accounts that were never used (User#unused?) - typos, tests,
+    # people who never started. Anyone with history is disabled instead,
+    # so tickets and time records keep their owner.
+    def destroy
+      if @user == current_user
+        redirect_to admin_users_path, alert: "You can't delete your own account."
+      elsif !@user.unused?
+        redirect_to admin_users_path, alert: "#{@user.email} has tickets, comments or logged time, so it can only be disabled."
+      else
+        @user.destroy!
+        redirect_to admin_users_path, notice: "Deleted #{@user.email}."
+      end
     end
 
     private
