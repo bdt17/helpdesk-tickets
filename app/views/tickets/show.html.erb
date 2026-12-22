@@ -24,6 +24,12 @@
       </div>
     </div>
     <div class="d-flex gap-2">
+      <% if current_user.staff? %>
+        <%= link_to NetworkSwap.new_quote_url(@ticket, ticket_url: ticket_url(@ticket)), target: "_blank", rel: "noopener",
+                    class: "btn btn-outline-secondary btn-sm", title: "Start a quote for this ticket in the Network Swap app" do %>
+          <i class="fa-solid fa-file-invoice-dollar me-1"></i> Quote this
+        <% end %>
+      <% end %>
       <% if policy(@ticket).update? %>
         <%= link_to edit_ticket_path(@ticket), class: "btn btn-outline-secondary btn-sm" do %>
           <i class="fa-solid fa-pen me-1"></i> Edit
@@ -189,6 +195,9 @@
           <div class="card-body">
             <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-file-invoice-dollar text-warning me-1"></i> Client wants a quote</h2>
             <p class="small text-muted mb-3">They asked for replacement equipment <%= time_ago_in_words(@ticket.quote_requested_at) %> ago. Build the quote in the Network Swap app, then mark it sent.</p>
+            <%= link_to NetworkSwap.new_quote_url(@ticket, ticket_url: ticket_url(@ticket)), target: "_blank", rel: "noopener", class: "btn btn-primary btn-sm w-100 mb-2 quote-this" do %>
+              <i class="fa-solid fa-file-invoice-dollar me-1"></i> Quote this in Network Swap
+            <% end %>
             <%= button_to "Mark quote sent", ticket_quote_request_path(@ticket), method: :delete, class: "btn btn-outline-secondary btn-sm w-100" %>
           </div>
         </div>

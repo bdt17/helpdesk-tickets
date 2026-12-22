@@ -22,6 +22,7 @@ class LeadsController < ApplicationController
     @lead = Lead.new(lead_params)
     if @lead.save
       User.admin.find_each { |admin| LeadMailer.received(@lead, admin).deliver_later }
+      LeadForwardJob.perform_later(@lead) if LeadForwardJob.configured?
       redirect_to root_path, notice: thanks_message
     else
       redirect_to root_path, alert: @lead.errors.full_messages.to_sentence
