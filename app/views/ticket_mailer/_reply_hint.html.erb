@@ -1,0 +1,3 @@
+<% if EmailToTicket.enabled? && !@recipient.staff? %>
+  <p style="color: #9ca3af; font-size: 12px; margin: 0 0 16px;">--- Reply above this line to add to ticket #<%= @ticket.id %> ---</p>
+<% end %>

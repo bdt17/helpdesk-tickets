@@ -1,0 +1,8 @@
+Hi <%= @email %>,
+
+We couldn't open a ticket from your email:
+<% @errors.each do |error| -%>
+- <%= error %>
+<% end -%>
+
+You can open one on the website instead: <%= new_ticket_url %>

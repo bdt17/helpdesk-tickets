@@ -1,6 +1,11 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  # Email-to-ticket (TicketsMailbox): the inbound provider that posts mail
+  # to /rails/action_mailbox/<provider>/inbound_emails. Off until
+  # ACTION_MAILBOX_INGRESS is set; see docs/EMAIL_TO_TICKET.md.
+  config.action_mailbox.ingress = ENV["ACTION_MAILBOX_INGRESS"].to_s.strip.downcase.presence&.to_sym
+
   # Settings specified here will take precedence over those in config/application.rb.
   # DATABASE_URL must be set in the production environment (e.g. Render's
   # dashboard). No hardcoded fallback is used here — a missing DATABASE_URL

@@ -1,0 +1,8 @@
+<p>Hi <%= @email %>,</p>
+<p>We couldn't open a ticket from your email:</p>
+<ul>
+  <% @errors.each do |error| %>
+    <li><%= error %></li>
+  <% end %>
+</ul>
+<%= email_button "Open a ticket on the website", new_ticket_url %>
