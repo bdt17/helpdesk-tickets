@@ -8,4 +8,4 @@
   <strong>Next retry:</strong> <%= next_attempt_on || "none scheduled" %>
 </p>
 <p>The owner has been emailed and sees a banner in the app. Worth a personal follow-up if it isn't fixed in a few days.</p>
-<p><%= link_to "Open reports", reports_index_url %></p>
+<%= email_button "Open reports", reports_index_url %>

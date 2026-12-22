@@ -7,10 +7,8 @@
   <strong>#<%= @ticket.id %> <%= @ticket.title %></strong>:
 </p>
 
-<blockquote style="border-left: 3px solid #ccc; padding-left: 1em; margin-left: 0; color: #333;">
+<blockquote style="border-left: 3px solid #0984C0; background: #f9fafb; padding: 12px 16px; margin: 0 0 20px; color: #374151; border-radius: 0 6px 6px 0;">
   <%= simple_format(@comment.body) %>
 </blockquote>
 
-<p>
-  <%= link_to "View ticket", ticket_url(@ticket) %>
-</p>
+<%= email_button "View ticket", ticket_url(@ticket) %>

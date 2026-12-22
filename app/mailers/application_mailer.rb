@@ -4,4 +4,5 @@ class ApplicationMailer < ActionMailer::Base
   # value) isn't this business's domain.
   default from: ENV.fetch("MAIL_FROM", "support@thomasinformationtechnology.com")
   layout "mailer"
+  helper :mailer
 end

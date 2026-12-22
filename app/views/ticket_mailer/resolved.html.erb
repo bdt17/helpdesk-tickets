@@ -7,6 +7,4 @@
   <%= @ticket.status.humanize.downcase %>.
 </p>
 
-<p>
-  <%= link_to "View ticket and leave feedback", ticket_url(@ticket) %>
-</p>
+<%= email_button "View ticket and leave feedback", ticket_url(@ticket) %>

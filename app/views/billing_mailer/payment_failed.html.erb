@@ -7,7 +7,7 @@
   Your support continues as normal while this gets sorted out.
   <% if next_attempt_on %>We'll automatically try again on <%= next_attempt_on %>.<% end %>
 </p>
-<p><%= link_to "Update your payment method", billing_url %></p>
+<%= email_button "Update your payment method", billing_url %>
 <% if @details[:hosted_invoice_url].present? %>
   <p>Or <%= link_to "pay this invoice directly", @details[:hosted_invoice_url] %>.</p>
 <% end %>

@@ -11,6 +11,7 @@
 </p>
 
 <p>
-  You'll get an email when we reply. To add details or screenshots,
-  <%= link_to "open your ticket", ticket_url(@ticket) %>.
+  You'll get an email when we reply. To add details or screenshots, open your ticket:
 </p>
+
+<%= email_button "Open your ticket", ticket_url(@ticket) %>
