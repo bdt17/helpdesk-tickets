@@ -46,6 +46,9 @@
                 <td class="text-nowrap small text-muted"><%= time_ago_in_words(lead.created_at) %> ago</td>
                 <td style="min-width: 210px;">
                   <span class="badge <%= lead_badge.fetch(lead.status, "bg-secondary") %> mb-2"><%= lead.status.humanize %></span>
+                  <% if lead.swap_lead_id %>
+                    <span class="badge bg-light text-secondary border fw-normal mb-2" title="Copied to the Network Swap app's leads">In Network Swap</span>
+                  <% end %>
                   <%= form_with model: lead, method: :patch, class: "d-flex gap-1" do |f| %>
                     <%= hidden_field_tag :return_status, @status %>
                     <%= f.select :status, Lead::STATUSES.map { |s| [ s.humanize, s ] }, {}, class: "form-select form-select-sm", "aria-label": "Status for #{lead.name}" %>
