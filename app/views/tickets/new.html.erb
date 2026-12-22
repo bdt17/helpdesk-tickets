@@ -9,6 +9,25 @@
   <h1 class="h3 fw-bold mb-1">Open a ticket</h1>
   <p class="text-muted small mb-4">IT problem, question, order or billing - tell us what you need and the right person will pick it up.</p>
 
+  <div class="quick-start mb-4">
+    <div class="small fw-semibold text-muted mb-2">Start with a common request</div>
+    <div class="d-flex flex-wrap gap-2">
+      <% TicketTemplate::ALL.each do |template| %>
+        <%= link_to new_ticket_path(template: template.key),
+                    class: "btn btn-sm #{@template&.key == template.key ? 'btn-primary' : 'btn-outline-secondary bg-white'}",
+                    "aria-current": (@template&.key == template.key ? "true" : nil) do %>
+          <i class="fa-solid <%= template.icon %> me-1"></i> <%= template.label %>
+        <% end %>
+      <% end %>
+      <% if @template %>
+        <%= link_to "Start blank", new_ticket_path, class: "btn btn-sm btn-link text-muted text-decoration-none" %>
+      <% end %>
+    </div>
+    <% if @template %>
+      <div class="form-text mt-2">We've filled in a few questions below. Answer what you can, then submit.</div>
+    <% end %>
+  </div>
+
   <div class="row g-4" data-controller="article-suggestions ticket-tips" data-article-suggestions-url-value="<%= suggest_articles_path %>">
     <div class="col-lg-8">
       <div class="card dash-card">

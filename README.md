@@ -97,6 +97,11 @@ all applied on top of `policy_scope`, so a client filtering never sees
 outside their own organization's tickets. The search match is
 case-insensitive on both SQLite (dev/test) and PostgreSQL (production).
 
+## Backups
+
+How to check the production database's backup protection on Render, restore
+from it, and take a manual backup: [docs/BACKUPS.md](docs/BACKUPS.md).
+
 ## Running locally
 
 ```

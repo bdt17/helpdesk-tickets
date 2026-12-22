@@ -19,7 +19,8 @@ class TicketsController < ApplicationController
   end
 
   def new
-    @ticket = Ticket.new
+    @ticket = Ticket.new(TicketTemplate.attributes_for(params[:template], current_user))
+    @template = TicketTemplate.find(params[:template])
     authorize @ticket
     return unless current_user.ticket_limit_reached?
 
