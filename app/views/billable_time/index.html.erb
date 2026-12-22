@@ -1,0 +1,77 @@
+<% content_for :title, "Billable time — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Reports", reports_index_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page">Billable time</li>
+    </ol>
+  </nav>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Billable time · <%= @month.strftime("%B %Y") %></h1>
+      <p class="text-muted small mb-0">Time marked billable on tickets, per client. Use it to invoice in the Network Swap app.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <%= link_to billable_time_path(month: @month.prev_month.strftime("%Y-%m")), class: "btn btn-outline-secondary btn-sm", "aria-label": "Previous month" do %><i class="fa-solid fa-chevron-left"></i><% end %>
+      <%= link_to billable_time_path(month: @month.next_month.strftime("%Y-%m")), class: "btn btn-outline-secondary btn-sm", "aria-label": "Next month" do %><i class="fa-solid fa-chevron-right"></i><% end %>
+      <%= link_to billable_time_path(month: @month.strftime("%Y-%m"), format: :csv), class: "btn btn-primary btn-sm" do %>
+        <i class="fa-solid fa-file-arrow-down me-1"></i> Download CSV
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-tile"><div class="stat-tile__label">Billable time</div><div class="stat-tile__value"><%= TimeEntry.format_minutes(@total_minutes) %></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-tile"><div class="stat-tile__label">Clients</div><div class="stat-tile__value"><%= @groups.size %></div></div>
+    </div>
+    <% if @rate %>
+      <div class="col-6 col-lg-3">
+        <div class="stat-tile"><div class="stat-tile__label">To invoice</div><div class="stat-tile__value"><%= number_to_currency(@total_minutes / 60.0 * @rate) %></div>
+          <div class="stat-tile__sub">at <%= number_to_currency(@rate, precision: 0) %>/hour</div></div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @groups.empty? %>
+    <div class="card dash-card empty-state">
+      <i class="fa-solid fa-stopwatch text-muted"></i>
+      <p class="fw-semibold mb-1">No billable time this month</p>
+      <p class="small text-muted mb-0">Tick "Billable" when logging time on a ticket and it shows up here.</p>
+    </div>
+  <% else %>
+    <% @groups.each do |client, entries| %>
+      <% minutes = entries.sum(&:minutes) %>
+      <div class="card dash-card mb-3 billable-client">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-semibold mb-0"><%= client %></h2>
+          <span class="small"><strong><%= TimeEntry.format_minutes(minutes) %></strong><% if @rate %> · <%= number_to_currency(minutes / 60.0 * @rate) %><% end %></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm small mb-0">
+            <thead><tr><th>Date</th><th>Ticket</th><th>Technician</th><th>Note</th><th class="text-end">Time</th></tr></thead>
+            <tbody>
+              <% entries.each do |entry| %>
+                <tr>
+                  <td class="text-nowrap"><%= entry.worked_on.strftime("%b %-d") %></td>
+                  <td>
+                    <%= link_to "##{entry.ticket_id} #{entry.ticket.title}", ticket_path(entry.ticket), class: "text-decoration-none" %>
+                    <% if entry.ticket.swap_ticket_number %><span class="badge bg-light text-secondary border fw-normal">Swap #<%= entry.ticket.swap_ticket_number %></span><% end %>
+                  </td>
+                  <td><%= entry.user.email %></td>
+                  <td class="text-muted"><%= entry.note %></td>
+                  <td class="text-end text-nowrap"><%= TimeEntry.format_minutes(entry.minutes) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+  <% unless @rate %>
+    <p class="small text-muted mt-3">Add BILLABLE_HOURLY_RATE (whole dollars) in Render to show amounts to invoice.</p>
+  <% end %>
+</div>

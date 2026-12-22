@@ -24,6 +24,19 @@ class Ticket < ApplicationRecord
   validates :category, inclusion: { in: CATEGORIES }, allow_nil: true
   validates :satisfaction_rating, inclusion: { in: 1..5 }, allow_nil: true
 
+  # Categories where old or failing equipment is the usual cause, so the
+  # client is offered a replacement quote (see QuoteRequestsController).
+  QUOTE_CATEGORIES = %w[hardware network].freeze
+
+  def quote_offer?
+    QUOTE_CATEGORIES.include?(category) && quote_requested_at.nil? && quote_sent_at.nil?
+  end
+
+  # Asked for and not yet sent.
+  def quote_requested?
+    quote_requested_at.present? && quote_sent_at.nil?
+  end
+
   # The related ticket in the Network Swap app. People paste it as "123",
   # "#123" or "Swap #123"; only the number is kept.
   normalizes :swap_ticket_number, with: ->(value) { value.to_s.strip.sub(/\A(swap(\s*ticket)?)?\s*#?\s*/i, "").presence }

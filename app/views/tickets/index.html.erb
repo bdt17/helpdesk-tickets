@@ -90,6 +90,9 @@
                     <% if ticket.swap_ticket_number %>
                       <span class="badge bg-light text-secondary border fw-normal ms-1" title="Network Swap ticket">Swap #<%= ticket.swap_ticket_number %></span>
                     <% end %>
+                    <% if staff && ticket.quote_requested? %>
+                      <span class="badge bg-warning-subtle text-warning-emphasis fw-normal ms-1">Quote requested</span>
+                    <% end %>
                   <% end %>
                   <% if staff && ticket.user %>
                     <div class="small text-muted"><%= ticket.user.organization&.name.presence || ticket.user.email %></div>

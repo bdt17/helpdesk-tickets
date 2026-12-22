@@ -9,7 +9,8 @@ class TimeEntriesController < ApplicationController
       user: current_user,
       minutes: params.dig(:time_entry, :minutes),
       note: params.dig(:time_entry, :note).to_s.strip.presence,
-      worked_on: Date.current
+      worked_on: Date.current,
+      billable: params.dig(:time_entry, :billable) == "1"
     )
     if entry.save
       redirect_to ticket_path(@ticket), notice: "Logged #{TimeEntry.format_minutes(entry.minutes)}."

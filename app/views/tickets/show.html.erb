@@ -18,6 +18,9 @@
         <% if @ticket.overdue? %>
           <span class="badge bg-danger-subtle text-danger-emphasis"><i class="fa-solid fa-clock me-1"></i>Overdue</span>
         <% end %>
+        <% if @ticket.quote_requested? %>
+          <span class="badge bg-warning-subtle text-warning-emphasis"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Quote requested</span>
+        <% end %>
       </div>
     </div>
     <div class="d-flex gap-2">
@@ -181,6 +184,28 @@
         </dl>
       </div>
 
+      <% if @ticket.quote_requested? && current_user.staff? %>
+        <div class="card dash-card border-warning-subtle mb-4">
+          <div class="card-body">
+            <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-file-invoice-dollar text-warning me-1"></i> Client wants a quote</h2>
+            <p class="small text-muted mb-3">They asked for replacement equipment <%= time_ago_in_words(@ticket.quote_requested_at) %> ago. Build the quote in the Network Swap app, then mark it sent.</p>
+            <%= button_to "Mark quote sent", ticket_quote_request_path(@ticket), method: :delete, class: "btn btn-outline-secondary btn-sm w-100" %>
+          </div>
+        </div>
+      <% elsif @ticket.quote_offer? && !current_user.staff? && @ticket.user == current_user %>
+        <div class="card dash-card quote-offer mb-4">
+          <div class="card-body">
+            <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-screwdriver-wrench text-muted me-1"></i> Is this equipment getting old?</h2>
+            <p class="small text-muted mb-3">Older routers, switches and computers cause most repeat problems. We can quote a replacement - no obligation.</p>
+            <%= button_to "Send me a quote", ticket_quote_request_path(@ticket), method: :post, class: "btn btn-outline-primary btn-sm w-100" %>
+          </div>
+        </div>
+      <% elsif @ticket.quote_requested? %>
+        <div class="card dash-card mb-4">
+          <div class="card-body small"><i class="fa-solid fa-check text-success me-1"></i> Quote requested. We'll send it to you soon.</div>
+        </div>
+      <% end %>
+
       <% if policy(@ticket).rate? %>
         <div class="card dash-card border-primary-subtle mb-4">
           <div class="card-body">
@@ -209,6 +234,14 @@
             <% if @ticket.satisfaction_comment.present? %>
               <p class="mb-0 mt-2 small"><%= @ticket.satisfaction_comment %></p>
             <% end %>
+            <% if @ticket.satisfaction_rating == 5 && @ticket.user == current_user && ENV["GOOGLE_REVIEW_URL"].present? %>
+              <div class="review-ask mt-3 pt-3 border-top">
+                <p class="small mb-2">Glad we could help! Would you share that in a quick Google review? It helps other businesses find us.</p>
+                <%= link_to ENV["GOOGLE_REVIEW_URL"], target: "_blank", rel: "noopener", class: "btn btn-primary btn-sm w-100" do %>
+                  <i class="fa-brands fa-google me-1"></i> Leave a Google review
+                <% end %>
+              </div>
+            <% end %>
           </div>
         </div>
       <% end %>
@@ -226,7 +259,7 @@
                 <% @time_entries.each do |entry| %>
                   <li class="py-2 border-bottom">
                     <div class="d-flex justify-content-between">
-                      <span class="fw-semibold"><%= TimeEntry.format_minutes(entry.minutes) %></span>
+                      <span class="fw-semibold"><%= TimeEntry.format_minutes(entry.minutes) %><% if entry.billable? %> <span class="badge bg-success-subtle text-success-emphasis fw-normal">Billable</span><% end %></span>
                       <% if entry.user == current_user || current_user.admin? %>
                         <%= button_to "Remove", ticket_time_entry_path(@ticket, entry), method: :delete, class: "btn btn-link btn-sm text-danger p-0", form: { data: { turbo_confirm: "Remove this time entry?" } } %>
                       <% end %>
@@ -245,6 +278,12 @@
               <div class="col-8">
                 <%= f.label :note, "What you did (optional)", class: "form-label small mb-1" %>
                 <%= f.text_field :note, class: "form-control form-control-sm", maxlength: 200 %>
+              </div>
+              <div class="col-12">
+                <div class="form-check mb-1">
+                  <%= f.check_box :billable, { checked: @ticket.user&.client?, class: "form-check-input" } %>
+                  <%= f.label :billable, "Billable to the client", class: "form-check-label small" %>
+                </div>
               </div>
               <div class="col-12">
                 <%= f.submit "Log time", class: "btn btn-outline-primary btn-sm w-100" %>

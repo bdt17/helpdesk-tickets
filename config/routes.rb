@@ -36,7 +36,10 @@ Rails.application.routes.draw do
     resources :time_entries, only: [ :create, :destroy ]
     resources :attachments, only: [ :show ], controller: "ticket_attachments"
     patch "satisfaction", to: "tickets#rate", as: :satisfaction
+    post "quote_request", to: "quote_requests#create", as: :quote_request
+    delete "quote_request", to: "quote_requests#destroy"
   end
+  get "/reports/billable", to: "billable_time#index", as: :billable_time
   resources :leads, only: [ :index, :create, :update ]
   resources :saved_replies, path: "saved-replies", except: [ :show, :new ]
   resources :announcements, only: [ :index, :create, :update, :destroy ]

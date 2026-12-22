@@ -81,7 +81,10 @@
         </div>
       </div>
     <% end %>
+  <% end %>
 
+  <% if @health %>
+    <h2 class="section-title">Admin <span>admins only</span></h2>
     <div class="card dash-card mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="h6 fw-semibold mb-0"><i class="fa-solid fa-heart-pulse text-muted me-1"></i> System health</h3>
@@ -102,6 +105,9 @@
       </ul>
     </div>
 
+    <%= render "upsell", upsell: @upsell %>
+
+    <% if @profitability %>
     <div class="card dash-card mb-4" id="profitability">
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -148,6 +154,7 @@
         <% end %>
       </div>
     </div>
+    <% end %>
   <% end %>
 
   <h2 class="section-title">Tickets</h2>

@@ -91,3 +91,4 @@ gem "sentry-rails", "~> 7.1"
 
 gem "rotp", "~> 6.4"
 gem "rqrcode", "~> 3.2"
+gem "csv" # billable time export (no longer a default gem from Ruby 3.4)
