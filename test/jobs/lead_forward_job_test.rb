@@ -55,5 +55,6 @@ class LeadForwardJobTest < ActiveJob::TestCase
       @lead.update_column(:swap_lead_id, nil)
       LeadForwardJob.perform_now(@lead)
     end
+    assert_nil @lead.reload.swap_lead_id
   end
 end

@@ -18,7 +18,7 @@
   <tr><td>Still open right now</td><td><strong><%= @stats[:still_open] %></strong></td></tr>
 </table>
 <% if @stats[:by_category].any? %>
-  <p>By type: <%= @stats[:by_category].map { |category, count| "#{category} (#{count})" }.join(", ") %></p>
+  <p>By type: <%= @stats[:by_category].map { |category, count| "#{Ticket.category_label(category)} (#{count})" }.join(", ") %></p>
 <% end %>
 <% if @stats[:filed].zero? %>
   <p>A quiet month - no new issues. We're on standby, so the next problem gets handled fast.</p>

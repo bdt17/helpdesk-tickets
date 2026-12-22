@@ -1,5 +1,22 @@
 class Ticket < ApplicationRecord
-  CATEGORIES = %w[hardware software network access other].freeze
+  # What a ticket is about. Not just IT: clients and sales also use the
+  # helpdesk for questions, orders and billing (see CATEGORY_GROUPS).
+  CATEGORY_LABELS = {
+    "hardware" => "Hardware",
+    "software" => "Software",
+    "network" => "Network & Wi-Fi",
+    "access" => "Accounts & access",
+    "sales" => "Sales question",
+    "order" => "Order / new equipment",
+    "billing" => "Billing question",
+    "other" => "Something else"
+  }.freeze
+  CATEGORIES = CATEGORY_LABELS.keys.freeze
+  CATEGORY_GROUPS = {
+    "IT support" => %w[hardware software network access],
+    "Sales & account" => %w[sales order billing],
+    "Other" => %w[other]
+  }.freeze
   SLA_WINDOWS = { critical: 4.hours, high: 24.hours, medium: 3.days, low: 7.days }.freeze
 
   # Deliberately excludes SVG and HTML even though browsers can display
@@ -26,7 +43,20 @@ class Ticket < ApplicationRecord
 
   # Categories where old or failing equipment is the usual cause, so the
   # client is offered a replacement quote (see QuoteRequestsController).
-  QUOTE_CATEGORIES = %w[hardware network].freeze
+  QUOTE_CATEGORIES = %w[hardware network order].freeze
+
+  def self.category_label(key)
+    CATEGORY_LABELS[key.to_s] || key.to_s.humanize.presence
+  end
+
+  def category_label
+    self.class.category_label(category)
+  end
+
+  # For grouped <select>s: [["IT support", [["Hardware", "hardware"], ...]], ...]
+  def self.grouped_category_options
+    CATEGORY_GROUPS.map { |group, keys| [ group, keys.map { |key| [ CATEGORY_LABELS[key], key ] } ] }
+  end
 
   def quote_offer?
     QUOTE_CATEGORIES.include?(category) && quote_requested_at.nil? && quote_sent_at.nil?

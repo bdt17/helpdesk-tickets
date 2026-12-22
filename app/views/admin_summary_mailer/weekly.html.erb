@@ -1,0 +1,61 @@
+<% s = @stats %>
+<% money = ->(minutes) { s[:hourly_rate] ? " (#{number_to_currency(minutes / 60.0 * s[:hourly_rate])})" : "" } %>
+<h2 style="margin-top: 0;">Your week: <%= s[:period].begin.strftime("%b %-d") %> – <%= s[:period].end.strftime("%b %-d") %></h2>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom: 20px;">
+  <tr>
+    <% [ [ "New tickets", s[:new_tickets] ], [ "Resolved", s[:resolved] ], [ "Open now", s[:open_now] ], [ "Overdue", s[:overdue_count] ] ].each do |label, value| %>
+      <td style="padding: 12px; background: #f5f7fa; border-radius: 8px; text-align: center; width: 25%;">
+        <div style="font-size: 24px; font-weight: 700; color: <%= label == "Overdue" && value.positive? ? "#b42318" : "#111827" %>;"><%= value %></div>
+        <div style="font-size: 12px; color: #6b7280;"><%= label %></div>
+      </td>
+      <td style="width: 8px;"></td>
+    <% end %>
+  </tr>
+</table>
+
+<% if s[:new_by_type].any? %>
+  <p><strong>New tickets by type:</strong> <%= s[:new_by_type].map { |label, count| "#{label} (#{count})" }.join(", ") %></p>
+<% end %>
+<% if s[:unassigned].positive? %>
+  <p><strong><%= pluralize(s[:unassigned], "open ticket") %></strong> <%= s[:unassigned] == 1 ? "has" : "have" %> nobody assigned.</p>
+<% end %>
+<% if s[:csat_average] %>
+  <p><strong>Client rating:</strong> <%= s[:csat_average] %>/5 from <%= pluralize(s[:csat_responses], "response") %>.</p>
+<% end %>
+
+<h3>Money waiting</h3>
+<ul>
+  <li><strong>Billable time:</strong> <%= TimeEntry.format_minutes(s[:billable_minutes_week]) %> last week<%= money.call(s[:billable_minutes_week]) %>, <%= TimeEntry.format_minutes(s[:billable_minutes_month]) %> so far this month<%= money.call(s[:billable_minutes_month]) %>. <%= link_to "Billable time report", billable_time_url %></li>
+  <li><strong>Quote requests not sent yet:</strong> <%= s[:quote_request_count] %></li>
+  <li><strong>New leads:</strong> <%= s[:lead_count] %> last week, <%= s[:leads_waiting] %> still marked new</li>
+</ul>
+
+<% if s[:quote_requests].any? %>
+  <h3>Quotes to send</h3>
+  <ul>
+    <% s[:quote_requests].each do |ticket| %>
+      <li><%= link_to "##{ticket.id} #{ticket.title}", ticket_url(ticket) %> – asked <%= time_ago_in_words(ticket.quote_requested_at) %> ago</li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% if s[:leads].any? %>
+  <h3>New leads</h3>
+  <ul>
+    <% s[:leads].each do |lead| %>
+      <li><%= lead.name %><%= " (#{lead.company})" if lead.company.present? %> – <%= lead.status.humanize %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% if s[:overdue].any? %>
+  <h3>Overdue</h3>
+  <ul>
+    <% s[:overdue].each do |ticket| %>
+      <li><%= link_to "##{ticket.id} #{ticket.title}", ticket_url(ticket) %> – due <%= time_ago_in_words(ticket.due_at) %> ago</li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= email_button "Open the dashboard", dashboard_url %>

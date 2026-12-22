@@ -19,7 +19,7 @@
   <div class="form-group mb-3">
     <%= f.label :description, "Details", class: "form-label fw-semibold" %>
     <%= f.text_area :description, class: "form-control", rows: 6,
-                    placeholder: "What happened, any error messages, and what you've already tried.",
+                    placeholder: "What you need, or what happened - include any error messages and what you've already tried.",
                     data: (ticket.persisted? ? {} : { article_suggestions_target: "input", action: "input->article-suggestions#changed" }) %>
   </div>
 
@@ -37,8 +37,8 @@
   <% end %>
 
   <div class="form-group mb-3">
-    <%= f.label :category, class: "form-label fw-semibold" %>
-    <%= f.select :category, Ticket::CATEGORIES.map { |c| [ c.humanize, c ] }, { include_blank: "Not sure" }, class: "form-select" %>
+    <%= f.label :category, "What's this about?", class: "form-label fw-semibold" %>
+    <%= f.select :category, grouped_options_for_select(Ticket.grouped_category_options, ticket.category), { include_blank: "Not sure" }, class: "form-select" %>
     <% if TicketCategorizer.configured? %>
       <div class="form-text">Leave blank and we'll suggest one automatically.</div>
     <% end %>
