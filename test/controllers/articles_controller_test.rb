@@ -74,6 +74,15 @@ class ArticlesControllerTest < ActionDispatch::IntegrationTest
     assert_match "&lt;script&gt;", response.body
   end
 
+  test "a heading directly followed by bullets (no blank line) still renders as a heading and a list" do
+    @published.update!(body: "Intro line\n\n## Include these details\n- First\n- Second\nClosing line")
+    get article_url(@published)
+    assert_select ".article-body h2", text: "Include these details"
+    assert_select ".article-body ul li", 2
+    assert_select ".article-body p", text: "Closing line"
+    assert_no_match "## Include", response.body
+  end
+
   test "published articles are in the sitemap, drafts aren't" do
     get sitemap_url
     assert_includes response.body, "<loc>#{article_url(@published)}</loc>"

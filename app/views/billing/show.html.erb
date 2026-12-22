@@ -1,26 +1,34 @@
 <% content_for :title, "Billing — Thomas IT Helpdesk" %>
 
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="mb-0">Billing</h1>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Billing</h1>
+      <p class="text-muted small mb-0">Your plan, payment details and ticket allowance</p>
+    </div>
     <% if current_user.org_owner? %>
-      <%= link_to "Manage Team", team_path, class: "btn btn-outline-secondary btn-sm" %>
+      <%= link_to team_path, class: "btn btn-outline-secondary btn-sm" do %>
+        <i class="fa-solid fa-users me-1"></i> Manage team
+      <% end %>
     <% end %>
   </div>
 
   <% if @organization && !current_user.org_owner? %>
-    <div class="alert alert-info">
-      You're on <strong><%= @organization.owner&.email || "your organization" %>'s</strong> plan as a team member.
+    <div class="alert alert-light border">
+      <i class="fa-solid fa-circle-info brand me-1"></i> You're on <strong><%= @organization.owner&.email || "your organization" %>'s</strong> plan as a team member.
       Only the account owner can change plans or payment details.
     </div>
   <% end %>
 
   <% if current_user.subscribed? %>
-    <div class="card p-4 mb-4">
-      <h4 class="brand mb-1">
-        Current plan: <%= current_user.plan_definition&.name || @organization.plan&.humanize %>
-      </h4>
-      <p class="text-muted mb-3">Status: <%= @organization.subscription_status.humanize %></p>
+    <div class="card dash-card current-plan p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <div class="small text-muted fw-semibold">Current plan</div>
+          <h2 class="h4 fw-bold mb-0"><%= current_user.plan_definition&.name || @organization.plan&.humanize %><%= " (annual)" if @organization.annual? %></h2>
+        </div>
+        <span class="badge <%= @organization.subscription_status == "active" ? "bg-success-subtle text-success-emphasis" : "bg-warning-subtle text-warning-emphasis" %>">Status: <%= @organization.subscription_status.humanize %></span>
+      </div>
       <% if @organization.canceling? %>
         <div class="alert alert-warning">
           Your plan is canceled and ends on <strong><%= @organization.cancel_at.strftime("%B %-d, %Y") %></strong>.
@@ -35,6 +43,7 @@
           <% end %>
           <%= button_to "Manage Billing", billing_portal_path, method: :post,
                          class: "btn btn-primary", form: { class: "d-inline" } %>
+          <span class="small text-muted">Update your card, see invoices, or switch plans.</span>
           <% unless @organization.canceling? %>
             <%= link_to "Cancel plan", billing_cancel_path, class: "small text-muted ms-auto" %>
           <% end %>
@@ -50,10 +59,10 @@
   <% end %>
 
   <% if Plan.extra_tickets_enabled? && current_user.monthly_ticket_limit && (current_user.org_owner? || @organization.nil?) %>
-    <div class="card p-4 mb-4 <%= "border-warning border-2" if current_user.ticket_limit_reached? %>">
+    <div class="card dash-card p-4 mb-4 <%= "border-warning border-2" if current_user.ticket_limit_reached? %>">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div>
-          <h5 class="mb-1">Need more tickets this month?</h5>
+          <h2 class="h6 fw-semibold mb-1"><i class="fa-solid fa-ticket text-warning me-1"></i> Need more tickets this month?</h2>
           <p class="text-muted small mb-0">
             Extra tickets are <%= number_to_currency(Plan.extra_ticket_price_cents / 100.0) %> each, no plan change needed.
             You've used <%= current_user.tickets_filed_this_month %> of <%= current_user.monthly_ticket_limit %> this month<% if current_user.extra_ticket_credits.positive? %>, with <strong><%= current_user.extra_ticket_credits %> extra</strong> still available<% end %>.
@@ -69,23 +78,28 @@
   <% end %>
 
   <% if current_user.org_owner? || @organization.nil? %>
-    <div class="row g-4">
+    <h2 class="section-title mt-2"><%= current_user.subscribed? ? "Change plan" : "Choose a plan" %></h2>
+    <div class="row g-4 pt-2">
       <% @plans.each do |plan| %>
+        <% current = @organization&.plan == plan.key && current_user.subscribed? %>
         <div class="col-md-4">
-          <div class="card h-100 p-4 d-flex flex-column">
-            <h4 class="brand"><%= plan.name %></h4>
-            <p class="text-muted small mb-1"><%= plan.display_price %></p>
-            <p class="text-muted small"><%= plan.tagline %></p>
-            <ul class="small mb-3">
-              <li>Up to <%= plan.max_seats %> seats</li>
-              <li><%= Plan.ticket_allowance_label(plan.monthly_ticket_limit) %></li>
+          <div class="plan-card card h-100 <%= "plan-card--featured" if current %>">
+            <% if current %><span class="plan-card__ribbon">Your plan</span><% end %>
+            <div class="card-body p-4 d-flex flex-column">
+            <h3 class="h5 fw-bold mb-1"><%= plan.name %></h3>
+            <p class="text-muted small mb-3"><%= plan.tagline %></p>
+            <% amount, period = plan.display_price.split("/", 2) %>
+            <div class="plan-card__price mb-3"><%= amount %><% if period %><span>/<%= period %></span><% end %></div>
+            <ul class="plan-card__features list-unstyled small mb-4">
+              <li><i class="fa-solid fa-check"></i> Up to <%= plan.max_seats %> seats</li>
+              <li><i class="fa-solid fa-check"></i> <%= Plan.ticket_allowance_label(plan.monthly_ticket_limit) %></li>
               <% plan.features.each do |feature| %>
-                <li><%= feature %></li>
+                <li><i class="fa-solid fa-check"></i> <%= feature %></li>
               <% end %>
             </ul>
-            <% if @organization&.plan == plan.key && current_user.subscribed? %>
-              <span class="badge bg-success align-self-start mt-auto">
-                Current Plan<%= " (annual)" if @organization.annual? %>
+            <% if current %>
+              <span class="btn btn-light border w-100 mt-auto disabled" aria-disabled="true">
+                <i class="fa-solid fa-circle-check text-success me-1"></i> Current plan<%= " (annual)" if @organization.annual? %>
               </span>
             <% else %>
               <div class="mt-auto d-grid gap-2">
@@ -100,6 +114,7 @@
                 <% end %>
               </div>
             <% end %>
+            </div>
           </div>
         </div>
       <% end %>

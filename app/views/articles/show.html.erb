@@ -1,37 +1,56 @@
 <% content_for :title, "#{@article.title} | Thomas IT Help Center" %>
 <% content_for :description, @article.blurb %>
 
-<div class="container py-5" style="max-width: 760px;">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb small">
-      <li class="breadcrumb-item"><%= link_to "Help Center", articles_path %></li>
-      <li class="breadcrumb-item"><%= @article.category %></li>
-    </ol>
-  </nav>
+<div class="container-xxl px-3 px-md-4 py-5">
+  <div class="row g-5 justify-content-center">
+    <article class="col-lg-8">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+          <li class="breadcrumb-item"><%= link_to "Help Center", articles_path, class: "text-decoration-none" %></li>
+          <li class="breadcrumb-item active" aria-current="page"><%= @article.category %></li>
+        </ol>
+      </nav>
 
-  <% unless @article.published? %>
-    <div class="alert alert-secondary">Draft - only staff can see this. Edit it and tick "Published" to make it public.</div>
-  <% end %>
+      <% unless @article.published? %>
+        <div class="alert alert-warning small"><i class="fa-solid fa-eye-slash me-1"></i> Draft - only staff can see this. Edit it and tick "Published" to make it public.</div>
+      <% end %>
 
-  <h1 class="fw-bold mb-3"><%= @article.title %></h1>
-  <% if @article.summary.present? %>
-    <p class="lead"><%= @article.summary %></p>
-  <% end %>
+      <h1 class="fw-bold mb-2"><%= @article.title %></h1>
+      <p class="small text-muted mb-4">Updated <%= @article.updated_at.strftime("%B %-d, %Y") %></p>
+      <% if @article.summary.present? %>
+        <p class="lead text-secondary"><%= @article.summary %></p>
+      <% end %>
 
-  <div class="article-body"><%= article_body(@article.body) %></div>
+      <div class="card dash-card">
+        <div class="card-body p-4 p-md-5">
+          <div class="article-body"><%= article_body(@article.body) %></div>
+        </div>
+      </div>
 
-  <p class="small text-muted mt-4">Last updated <%= @article.updated_at.strftime("%B %-d, %Y") %></p>
+      <% if staff? %>
+        <div class="d-flex gap-2 mt-3">
+          <%= link_to edit_article_path(@article), class: "btn btn-outline-secondary btn-sm" do %>
+            <i class="fa-solid fa-pen me-1"></i> Edit
+          <% end %>
+          <%= button_to article_path(@article), method: :delete, class: "btn btn-outline-danger btn-sm", form: { data: { turbo_confirm: "Delete this article?" } } do %>
+            <i class="fa-solid fa-trash me-1"></i> Delete
+          <% end %>
+        </div>
+      <% end %>
+    </article>
 
-  <% if staff? %>
-    <div class="d-flex gap-2 mb-4">
-      <%= link_to "Edit", edit_article_path(@article), class: "btn btn-outline-primary btn-sm" %>
-      <%= button_to "Delete", article_path(@article), method: :delete, class: "btn btn-outline-danger btn-sm", form: { data: { turbo_confirm: "Delete this article?" } } %>
-    </div>
-  <% end %>
-
-  <div class="card p-4 mt-4">
-    <h2 class="h6 mb-2">Didn't fix it?</h2>
-    <p class="text-muted small mb-3">Open a ticket and a technician will pick it up.</p>
-    <div><%= link_to "Open a ticket", user_signed_in? ? new_ticket_path : new_user_registration_path, class: "btn btn-primary btn-sm" %></div>
+    <aside class="col-lg-4">
+      <div class="card dash-card sticky-lg-top" style="top: 1.5rem;">
+        <div class="card-body">
+          <h2 class="h6 fw-semibold mb-1">Didn't fix it?</h2>
+          <p class="text-muted small mb-3">Open a ticket and a technician will pick it up.</p>
+          <%= link_to "Open a ticket", user_signed_in? ? new_ticket_path : new_user_registration_path, class: "btn btn-primary btn-sm w-100" %>
+          <hr>
+          <%= link_to articles_path, class: "small text-decoration-none" do %>
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to the Help Center
+          <% end %>
+        </div>
+      </div>
+    </aside>
   </div>
 </div>

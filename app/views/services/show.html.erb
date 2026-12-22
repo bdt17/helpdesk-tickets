@@ -1,46 +1,86 @@
 <% content_for :title, "#{@service.name}#{ServicePage.area_suffix} | Thomas Information Technology" %>
 <% content_for :description, @service.summary %>
 
-<div class="container py-5" style="max-width: 860px;">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb small">
-      <li class="breadcrumb-item"><%= link_to "Home", root_path %></li>
-      <li class="breadcrumb-item"><%= link_to "Services", services_path %></li>
-      <li class="breadcrumb-item active" aria-current="page"><%= @service.name %></li>
-    </ol>
-  </nav>
-
-  <i class="fas <%= @service.icon %> fa-3x brand mb-3"></i>
-  <h1 class="fw-bold mb-3"><%= @service.headline %><%= ServicePage.area_suffix %></h1>
-  <p class="lead mb-4"><%= @service.summary %></p>
-
-  <div class="card p-4 mb-4">
-    <h2 class="h5 mb-3">What's included</h2>
-    <ul class="mb-0">
-      <% @service.includes.each do |item| %>
-        <li class="mb-1"><%= item %></li>
-      <% end %>
-    </ul>
+<section class="page-hero">
+  <div class="container-xxl px-3 px-md-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb breadcrumb--light small mb-3">
+        <li class="breadcrumb-item"><%= link_to "Home", root_path %></li>
+        <li class="breadcrumb-item"><%= link_to "Services", services_path %></li>
+        <li class="breadcrumb-item active" aria-current="page"><%= @service.name %></li>
+      </ol>
+    </nav>
+    <div class="d-flex align-items-start gap-3">
+      <span class="page-hero__icon"><i class="fa-solid <%= @service.icon %>"></i></span>
+      <div>
+        <h1 class="display-6 fw-bold mb-2"><%= @service.headline %><%= ServicePage.area_suffix %></h1>
+        <p class="lead text-white-75 mb-4" style="max-width: 680px;"><%= @service.summary %></p>
+        <div class="d-flex gap-2 flex-wrap">
+          <%= link_to "See plans and pricing", root_path(anchor: "plans"), class: "btn btn-light px-4 fw-semibold" %>
+          <%= link_to "Talk to us", root_path(anchor: "contact"), class: "btn btn-outline-light px-4" %>
+        </div>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="card p-4 mb-4">
-    <h2 class="h5 mb-3">How it works</h2>
-    <ol class="mb-0">
-      <li class="mb-1">Pick a support plan, or start with a free account to try us.</li>
-      <li class="mb-1">Your team opens tickets online whenever something breaks.</li>
-      <li class="mb-1">A technician responds within your plan's response time and keeps you updated until it's fixed.</li>
-    </ol>
+<section class="landing-section">
+  <div class="container-xxl px-3 px-md-4">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card dash-card mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-3">What's included</h2>
+            <ul class="check-list mb-0">
+              <% @service.includes.each do |item| %>
+                <li><i class="fa-solid fa-check"></i> <span><%= item %></span></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card dash-card">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-4">How it works</h2>
+            <div class="d-grid gap-4">
+              <% [
+                   "Pick a support plan, or start with a free account to try us.",
+                   "Your team opens tickets online whenever something breaks.",
+                   "A technician responds within your plan's response time and keeps you updated until it's fixed."
+                 ].each_with_index do |step, i| %>
+                <div class="step">
+                  <span class="step__num"><%= i + 1 %></span>
+                  <p class="mb-0 pt-1"><%= step %></p>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card dash-card mb-4">
+          <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-clock text-muted me-1"></i> Response times</h2></div>
+          <dl class="detail-list mb-0">
+            <% { "critical" => "Business down", "high" => "Can't work", "medium" => "Something's wrong", "low" => "Questions" }.each do |priority, label| %>
+              <dt><%= label %></dt>
+              <dd class="fw-semibold"><%= Ticket::SLA_WINDOWS.fetch(priority.to_sym).inspect %></dd>
+            <% end %>
+          </dl>
+          <div class="card-body pt-0 small text-muted">Maximum first-response times. Critical response is included with the Priority plan.</div>
+        </div>
+
+        <div class="card dash-card">
+          <div class="card-header"><h2 class="h6 fw-semibold mb-0">Other services</h2></div>
+          <div class="list-group list-group-flush">
+            <% (ServicePage::ALL - [ @service ]).each do |other| %>
+              <%= link_to service_path(other.slug), class: "list-group-item list-group-item-action d-flex align-items-center gap-2 small" do %>
+                <i class="fa-solid <%= other.icon %> brand fa-fw"></i> <%= other.name %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-
-  <div class="d-flex gap-3 flex-wrap">
-    <%= link_to "See plans and pricing", root_path(anchor: "plans"), class: "btn btn-primary btn-lg px-4" %>
-    <%= link_to "Talk to us", root_path(anchor: "contact"), class: "btn btn-outline-primary btn-lg px-4" %>
-  </div>
-
-  <h2 class="h6 text-muted mt-5">Other services</h2>
-  <ul class="list-inline">
-    <% (ServicePage::ALL - [ @service ]).each do |other| %>
-      <li class="list-inline-item"><%= link_to other.name, service_path(other.slug) %></li>
-    <% end %>
-  </ul>
-</div>
+</section>

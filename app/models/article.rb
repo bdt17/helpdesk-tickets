@@ -28,9 +28,10 @@ class Article < ApplicationRecord
     slug_in_database || slug
   end
 
-  # Short text for meta descriptions and listings.
+  # Used for meta descriptions and listings, so the "## " / "- " markers
+  # from the body (see ArticlesHelper) are dropped rather than shown.
   def blurb
-    summary.presence || body.to_s.squish.truncate(160)
+    summary.presence || body.to_s.gsub(/^\s*(## |- )/, "").squish.truncate(160)
   end
 
   private

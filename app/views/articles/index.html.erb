@@ -1,45 +1,78 @@
 <% content_for :title, "Help Center | Thomas Information Technology" %>
 <% content_for :description, "How-to guides and answers to common IT questions for small businesses: Wi-Fi, computers, software, accounts and getting help from our help desk." %>
+<% category_icons = ServicePage::ALL.to_h { |s| [ s.name, s.icon ] }.merge("Getting started" => "fa-rocket") %>
 
-<div class="container py-5" style="max-width: 860px;">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-    <h1 class="fw-bold mb-0">Help Center</h1>
-    <% if staff? %>
-      <%= link_to "New article", new_article_path, class: "btn btn-primary btn-sm" %>
+<section class="page-hero text-center">
+  <div class="container-xxl px-3 px-md-4">
+    <span class="eyebrow">Help Center</span>
+    <h1 class="display-6 fw-bold mt-3 mb-2">How can we help?</h1>
+    <p class="lead text-white-75 mb-4">Quick answers to common IT problems. Can't find it? Open a ticket and a technician will help.</p>
+    <%= form_with url: articles_path, method: :get, class: "help-search mx-auto" do %>
+      <div class="input-group input-group-lg">
+        <span class="input-group-text bg-white border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+        <%= search_field_tag :q, @query, placeholder: "Search help articles", class: "form-control border-0", "aria-label": "Search help articles" %>
+        <%= submit_tag "Search", class: "btn btn-dark px-4", name: nil %>
+      </div>
     <% end %>
   </div>
-  <p class="lead text-muted mb-4">Quick answers to common IT problems. Can't find it? Open a ticket and a technician will help.</p>
+</section>
 
-  <%= form_with url: articles_path, method: :get, class: "d-flex gap-2 mb-4" do %>
-    <%= search_field_tag :q, @query, placeholder: "Search help articles", class: "form-control", "aria-label": "Search help articles" %>
-    <%= submit_tag "Search", class: "btn btn-outline-primary", name: nil %>
-  <% end %>
-
-  <% if @articles_by_category.empty? %>
-    <p class="text-muted"><%= @query.present? ? "No articles match \"#{@query}\"." : "No articles yet." %></p>
-  <% end %>
-
-  <% Article::CATEGORIES.each do |category| %>
-    <% next unless (articles = @articles_by_category[category]) %>
-    <h2 class="h5 mt-4"><%= category %></h2>
-    <div class="list-group mb-3">
-      <% articles.each do |article| %>
-        <%= link_to article_path(article), class: "list-group-item list-group-item-action" do %>
-          <div class="fw-semibold">
-            <%= article.title %>
-            <% unless article.published? %><span class="badge text-bg-secondary ms-1">Draft</span><% end %>
-          </div>
-          <div class="small text-muted"><%= article.blurb %></div>
+<section class="landing-section pt-5">
+  <div class="container-xxl px-3 px-md-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+      <h2 class="h5 fw-bold mb-0">
+        <%= @query.present? ? "Results for \"#{@query}\"" : "Browse by topic" %>
+      </h2>
+      <div class="d-flex gap-2">
+        <% if @query.present? %>
+          <%= link_to "Clear search", articles_path, class: "btn btn-sm btn-link text-muted text-decoration-none" %>
         <% end %>
+        <% if staff? %>
+          <%= link_to new_article_path, class: "btn btn-primary btn-sm" do %>
+            <i class="fa-solid fa-plus me-1"></i> New article
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @articles_by_category.empty? %>
+      <div class="card dash-card empty-state">
+        <i class="fa-solid fa-magnifying-glass text-muted"></i>
+        <p class="fw-semibold mb-1"><%= @query.present? ? "No articles match \"#{@query}\"." : "No articles yet." %></p>
+        <p class="small text-muted mb-0"><%= @query.present? ? "Try different words, or open a ticket and we'll help directly." : "Guides are on the way. In the meantime, open a ticket and we'll help directly." %></p>
+      </div>
+    <% end %>
+
+    <div class="row g-4">
+      <% Article::CATEGORIES.each do |category| %>
+        <% next unless (articles = @articles_by_category[category]) %>
+        <div class="col-md-6">
+          <div class="card dash-card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+              <span class="topic-icon"><i class="fa-solid <%= category_icons.fetch(category, "fa-book-open") %>"></i></span>
+              <h3 class="h6 fw-semibold mb-0"><%= category %></h3>
+              <span class="ms-auto small text-muted"><%= pluralize(articles.size, "article") %></span>
+            </div>
+            <div class="list-group list-group-flush">
+              <% articles.each do |article| %>
+                <%= link_to article_path(article), class: "list-group-item list-group-item-action py-3" do %>
+                  <div class="fw-semibold">
+                    <%= article.title %>
+                    <% unless article.published? %><span class="badge text-bg-secondary ms-1">Draft</span><% end %>
+                  </div>
+                  <div class="small text-muted"><%= article.blurb %></div>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        </div>
       <% end %>
     </div>
-  <% end %>
 
-  <div class="card p-4 mt-5 text-center">
-    <h2 class="h5">Still stuck?</h2>
-    <p class="text-muted mb-3">Our technicians can take it from here.</p>
-    <div>
-      <%= link_to "Open a ticket", user_signed_in? ? new_ticket_path : new_user_registration_path, class: "btn btn-primary" %>
+    <div class="landing-cta text-center mt-5">
+      <h2 class="h4 fw-bold mb-2">Still stuck?</h2>
+      <p class="mb-4 text-white-75">Our technicians can take it from here.</p>
+      <%= link_to "Open a ticket", user_signed_in? ? new_ticket_path : new_user_registration_path, class: "btn btn-light px-4 fw-semibold" %>
     </div>
   </div>
-</div>
+</section>
