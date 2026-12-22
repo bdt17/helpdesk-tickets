@@ -32,6 +32,7 @@ Rails.application.routes.draw do
   get "/dashboard", to: "dashboard#index", as: :dashboard
 
   resources :tickets do
+    patch :bulk_update, on: :collection
     resources :comments, only: [ :create ]
     resources :time_entries, only: [ :create, :destroy ]
     resources :attachments, only: [ :show ], controller: "ticket_attachments"

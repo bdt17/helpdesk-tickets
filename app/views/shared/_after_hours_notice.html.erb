@@ -1,0 +1,13 @@
+<%# Shown to non-staff when nobody's at the desk (BusinessHours). %>
+<% if !current_user&.staff? && !BusinessHours.open? %>
+  <div class="alert alert-info d-flex gap-2 align-items-start after-hours-notice" role="status">
+    <i class="fa-solid fa-moon mt-1"></i>
+    <div class="small">
+      <strong>We're closed right now.</strong>
+      We'll pick up new tickets from <%= BusinessHours.next_opening_phrase %>. Our hours: <%= BusinessHours.description %>.
+      <% if BusinessHours.emergency_phone %>
+        For a business-stopping emergency, call <a href="tel:<%= BusinessHours.emergency_phone.gsub(/[^\d+]/, "") %>" class="fw-semibold"><%= BusinessHours.emergency_phone %></a>.
+      <% end %>
+    </div>
+  </div>
+<% end %>

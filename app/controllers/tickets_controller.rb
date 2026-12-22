@@ -67,6 +67,36 @@ class TicketsController < ApplicationController
     redirect_to tickets_path, notice: "Deleted!"
   end
 
+  # Staff: set the status and/or assignee of several tickets at once from
+  # the ticket list. Each ticket is updated on its own, so the usual
+  # resolved/assigned emails still go out.
+  def bulk_update
+    authorize Ticket, :index?
+    return redirect_back_or_to(tickets_path, alert: "Only staff can do that.") unless current_user.staff?
+
+    attrs = {}
+    attrs[:status] = params[:status] if Ticket.statuses.key?(params[:status].to_s)
+    if params[:assignee_id] == "none"
+      attrs[:assignee_id] = nil
+    elsif params[:assignee_id].present?
+      assignee = User.staff.active.find_by(id: params[:assignee_id])
+      attrs[:assignee_id] = assignee.id if assignee
+    end
+    tickets = policy_scope(Ticket).where(id: Array(params[:ticket_ids]))
+    return redirect_back_or_to(tickets_path, alert: "Pick some tickets and a change to make.") if attrs.empty? || tickets.none?
+
+    updated = tickets.includes(:user, :assignee).count do |ticket|
+      was_open = !(ticket.resolved? || ticket.closed?)
+      previous_assignee_id = ticket.assignee_id
+      next false unless ticket.update(attrs)
+
+      notify_resolution(ticket) if was_open && (ticket.resolved? || ticket.closed?)
+      TicketNotifier.ticket_assigned(ticket, current_user) if ticket.assignee_id && ticket.assignee_id != previous_assignee_id
+      true
+    end
+    redirect_back_or_to tickets_path, notice: "Updated #{helpers.pluralize(updated, 'ticket')}."
+  end
+
   def rate
     authorize @ticket, :rate?
     if @ticket.update(satisfaction_params)
@@ -182,7 +212,9 @@ class TicketsController < ApplicationController
     return "Ticket created." if current_user.staff?
 
     window = Ticket::SLA_WINDOWS.fetch(ticket.priority.to_sym).inspect
-    "Ticket ##{ticket.id} received. We aim to respond within #{window} - you'll get an email when we reply."
+    notice = "Ticket ##{ticket.id} received. We aim to respond within #{window} - you'll get an email when we reply."
+    notice += " We're closed right now, so we'll start on it from #{BusinessHours.next_opening_phrase}." unless BusinessHours.open?
+    notice
   end
 
   def satisfaction_params

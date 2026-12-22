@@ -3,6 +3,13 @@ Hi <%= @recipient.email %>,
 We've received your ticket #<%= @ticket.id %>: <%= @ticket.title %>
 
 Priority: <%= @ticket.priority.humanize %>. We aim to respond within <%= @response_window %>.
+<% unless BusinessHours.open? -%>
+
+We're closed right now, so we'll start on it from <%= BusinessHours.next_opening_phrase %>. Our hours: <%= BusinessHours.description %>.
+<% if BusinessHours.emergency_phone -%>
+For a business-stopping emergency, call <%= BusinessHours.emergency_phone %>.
+<% end -%>
+<% end -%>
 
 You'll get an email when we reply. To add details or screenshots, open your ticket:
 <%= ticket_url(@ticket) %>

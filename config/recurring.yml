@@ -24,6 +24,9 @@ production:
   weekly_summary:
     class: WeeklySummaryJob
     schedule: "0 13 * * 1"
+  unanswered_reply_nudge:
+    class: UnansweredReplyNudgeJob
+    schedule: every hour at minute 20
 
 development:
   ticket_escalation_sweep:
