@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_012900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_014928) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -277,6 +277,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_012900) do
     t.datetime "due_at"
     t.datetime "escalated_at"
     t.string "priority", default: "medium", null: false
+    t.datetime "quote_requested_at"
+    t.datetime "quote_sent_at"
     t.datetime "resolved_at"
     t.text "satisfaction_comment"
     t.integer "satisfaction_rating"
@@ -292,6 +294,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_012900) do
   end
 
   create_table "time_entries", force: :cascade do |t|
+    t.boolean "billable", default: false, null: false
     t.datetime "created_at", null: false
     t.integer "minutes", null: false
     t.string "note"

@@ -9,6 +9,15 @@ class TimeEntry < ApplicationRecord
   validates :worked_on, presence: true
   validates :note, length: { maximum: 200 }
 
+  scope :billable, -> { where(billable: true) }
+
+  # Whole dollars per billable hour, for the Billable time report.
+  # Unset = the report shows hours only.
+  def self.hourly_rate
+    rate = ENV["BILLABLE_HOURLY_RATE"].to_f
+    rate.positive? ? rate : nil
+  end
+
   # "1h 30m", "45m", "2h"
   def self.format_minutes(total)
     hours, minutes = total.to_i.divmod(60)

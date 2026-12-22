@@ -1,0 +1,31 @@
+<div class="card dash-card mb-4" id="upsell">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h3 class="h6 fw-semibold mb-0"><i class="fa-solid fa-arrow-trend-up text-muted me-1"></i> Clients to offer a support plan</h3>
+    <%= link_to billable_time_path, class: "small text-decoration-none" do %>
+      <i class="fa-solid fa-stopwatch me-1"></i>Billable time this month
+    <% end %>
+  </div>
+  <% if upsell.any? %>
+    <div class="table-responsive">
+      <table class="table table-sm small mb-0">
+        <thead><tr><th>Client</th><th class="text-end">Tickets (90 days)</th><th class="text-end">Time logged</th><th class="text-end">Billable</th><th class="text-end">Last ticket</th></tr></thead>
+        <tbody>
+          <% upsell.each do |row| %>
+            <tr class="upsell-row">
+              <td><%= row[:client] %></td>
+              <td class="text-end"><%= row[:tickets] %></td>
+              <td class="text-end"><%= row[:minutes].positive? ? TimeEntry.format_minutes(row[:minutes]) : "-" %></td>
+              <td class="text-end"><%= row[:billable_minutes].positive? ? TimeEntry.format_minutes(row[:billable_minutes]) : "-" %></td>
+              <td class="text-end text-nowrap"><%= row[:last_ticket_at] ? "#{time_ago_in_words(row[:last_ticket_at])} ago" : "-" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <div class="card-body pt-2 small text-muted">
+      Clients with 3+ tickets or 2+ hours of work in the last 90 days, most time first. Good candidates for a monthly plan or prepaid hours in the Network Swap app.
+    </div>
+  <% else %>
+    <div class="card-body small text-muted">No client has needed a lot of help in the last 90 days yet. Clients with 3+ tickets or 2+ hours of work will show up here.</div>
+  <% end %>
+</div>

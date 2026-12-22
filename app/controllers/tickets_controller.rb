@@ -69,7 +69,12 @@ class TicketsController < ApplicationController
   def rate
     authorize @ticket, :rate?
     if @ticket.update(satisfaction_params)
-      redirect_to ticket_path(@ticket), notice: "Thanks for the feedback!"
+      notice = if @ticket.satisfaction_rating == 5 && ENV["GOOGLE_REVIEW_URL"].present?
+        "Thanks! If you have a moment, a Google review really helps us."
+      else
+        "Thanks for the feedback!"
+      end
+      redirect_to ticket_path(@ticket), notice: notice
     else
       redirect_to ticket_path(@ticket), alert: @ticket.errors.full_messages.to_sentence
     end

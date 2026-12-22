@@ -19,7 +19,8 @@ class ReportsController < ApplicationController
       @revenue = revenue_summary if Plan.billing_enabled?
       @health = system_health
       @profit_month = params[:month] == "last" ? 1.month.ago.to_date : Date.current
-      @profitability = client_profitability(@profit_month.all_month)
+      @profitability = client_profitability(@profit_month.all_month) if Plan.billing_enabled?
+      @upsell = upsell_candidates
     end
 
     # Computed in Ruby, not SQL, since resolution time is a plain
@@ -110,12 +111,46 @@ class ReportsController < ApplicationController
       "Background jobs running (emails, AI, SLA escalation)" => jobs_running?,
       "Outgoing email configured (SMTP_ADDRESS)" => ENV["SMTP_ADDRESS"].present?,
       "Attachments on a persistent disk (ACTIVE_STORAGE_ROOT)" => ENV["ACTIVE_STORAGE_ROOT"].present?,
-      "Stripe keys and all three plan prices set" => ENV["STRIPE_SECRET_KEY"].present? && Plan::ALL.all? { |plan| Plan.price_id_for(plan.key).present? },
-      "Stripe webhook secret set (STRIPE_WEBHOOK_SECRET)" => ENV["STRIPE_WEBHOOK_SECRET"].present?,
-      "Stripe in live mode (real payments)" => ENV["STRIPE_SECRET_KEY"].to_s.start_with?("sk_live_", "rk_live_"),
       "Error alerts enabled (SENTRY_DSN)" => ENV["SENTRY_DSN"].present?,
       "AI categorization enabled (ANTHROPIC_API_KEY)" => TicketCategorizer.configured?
+    }.merge(Plan.billing_enabled? ? stripe_health : {})
+  end
+
+  # Only relevant while paid plans are on (see Plan.billing_enabled?).
+  def stripe_health
+    {
+      "Stripe keys and all three plan prices set" => ENV["STRIPE_SECRET_KEY"].present? && Plan::ALL.all? { |plan| Plan.price_id_for(plan.key).present? },
+      "Stripe webhook secret set (STRIPE_WEBHOOK_SECRET)" => ENV["STRIPE_WEBHOOK_SECRET"].present?,
+      "Stripe in live mode (real payments)" => ENV["STRIPE_SECRET_KEY"].to_s.start_with?("sk_live_", "rk_live_")
     }
+  end
+
+  UPSELL_WINDOW = 90.days
+  UPSELL_MIN_TICKETS = 3
+  UPSELL_MIN_MINUTES = 120
+
+  # Clients who've leaned on the helpdesk most in the last 90 days - the
+  # best prospects for a paid support plan or prepaid hours in the Network
+  # Swap app. Grouped by organization when the client has one.
+  def upsell_candidates
+    since = UPSELL_WINDOW.ago
+    stats = Hash.new { |h, k| h[k] = { tickets: 0, minutes: 0, billable_minutes: 0, last_ticket_at: nil } }
+
+    Ticket.joins(:user).merge(User.client).where(created_at: since..).includes(user: :organization).find_each do |ticket|
+      row = stats[BillableTimeController.client_label(ticket.user)]
+      row[:tickets] += 1
+      row[:last_ticket_at] = [ row[:last_ticket_at], ticket.created_at ].compact.max
+    end
+    TimeEntry.joins(ticket: :user).merge(User.client).where(worked_on: since.to_date..).includes(ticket: { user: :organization }).find_each do |entry|
+      row = stats[BillableTimeController.client_label(entry.ticket.user)]
+      row[:minutes] += entry.minutes
+      row[:billable_minutes] += entry.minutes if entry.billable?
+    end
+
+    stats.select { |_, row| row[:tickets] >= UPSELL_MIN_TICKETS || row[:minutes] >= UPSELL_MIN_MINUTES }
+         .sort_by { |_, row| [ -row[:minutes], -row[:tickets] ] }
+         .first(10)
+         .map { |client, row| row.merge(client: client) }
   end
 
   def jobs_running?
