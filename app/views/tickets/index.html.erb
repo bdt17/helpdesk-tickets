@@ -47,8 +47,8 @@
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
       <div class="col-6 col-md-2">
-        <%= label_tag :category, "Category", class: "form-label small mb-1" %>
-        <%= select_tag :category, options_for_select(Ticket::CATEGORIES.map { |c| [ c.humanize, c ] }, params[:category]),
+        <%= label_tag :category, "Type", class: "form-label small mb-1" %>
+        <%= select_tag :category, grouped_options_for_select(Ticket.grouped_category_options, params[:category]),
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
       <% if current_user.agent? || current_user.admin? %>
@@ -75,7 +75,7 @@
               <th>Ticket</th>
               <th>Status</th>
               <th>Priority</th>
-              <th class="d-none d-md-table-cell">Category</th>
+              <th class="d-none d-md-table-cell">Type</th>
               <th class="d-none d-lg-table-cell">Assigned to</th>
               <th class="d-none d-sm-table-cell">Created</th>
               <th><span class="visually-hidden">Actions</span></th>
@@ -100,7 +100,7 @@
                 </td>
                 <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket.status.humanize %></span></td>
                 <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
-                <td class="d-none d-md-table-cell small"><%= ticket.category&.humanize || "—" %></td>
+                <td class="d-none d-md-table-cell small"><%= ticket.category_label || "—" %></td>
                 <td class="d-none d-lg-table-cell small"><%= ticket.assignee&.email || content_tag(:span, "Unassigned", class: "text-muted fst-italic") %></td>
                 <td class="d-none d-sm-table-cell text-muted small text-nowrap"><%= time_ago_in_words(ticket.created_at) %> ago</td>
                 <td class="text-end">

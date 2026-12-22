@@ -466,4 +466,17 @@ class TicketsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Ticket #77"
     assert_select "a[href*='network-swap-app']", count: 0
   end
+
+  test "clients can file sales, order and billing requests, shown with friendly labels" do
+    sign_in users(:client)
+    get new_ticket_url
+    assert_select "optgroup[label='Sales & account'] option[value='order']", text: "Order / new equipment"
+
+    post tickets_url, params: { ticket: { title: "Two new laptops", description: "For new hires", category: "order" } }
+    ticket = Ticket.order(:id).last
+    assert_equal "order", ticket.category
+    get ticket_url(ticket)
+    assert_includes response.body, "Order / new equipment"
+    assert ticket.quote_offer?, "orders offer a quote"
+  end
 end

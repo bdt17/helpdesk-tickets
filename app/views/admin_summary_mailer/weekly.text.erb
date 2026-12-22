@@ -1,0 +1,43 @@
+<% s = @stats -%>
+<% money = ->(minutes) { s[:hourly_rate] ? " (#{number_to_currency(minutes / 60.0 * s[:hourly_rate])})" : "" } -%>
+Your week: <%= s[:period].begin.strftime("%b %-d") %> - <%= s[:period].end.strftime("%b %-d") %>
+
+New tickets: <%= s[:new_tickets] %>   Resolved: <%= s[:resolved] %>   Open now: <%= s[:open_now] %>   Overdue: <%= s[:overdue_count] %>
+<% if s[:new_by_type].any? -%>
+By type: <%= s[:new_by_type].map { |label, count| "#{label} (#{count})" }.join(", ") %>
+<% end -%>
+<% if s[:unassigned].positive? -%>
+Unassigned open tickets: <%= s[:unassigned] %>
+<% end -%>
+<% if s[:csat_average] -%>
+Client rating: <%= s[:csat_average] %>/5 from <%= pluralize(s[:csat_responses], "response") %>
+<% end -%>
+
+MONEY WAITING
+- Billable time: <%= TimeEntry.format_minutes(s[:billable_minutes_week]) %> last week<%= money.call(s[:billable_minutes_week]) %>, <%= TimeEntry.format_minutes(s[:billable_minutes_month]) %> this month<%= money.call(s[:billable_minutes_month]) %>
+  <%= billable_time_url %>
+- Quote requests not sent yet: <%= s[:quote_request_count] %>
+- New leads: <%= s[:lead_count] %> last week, <%= s[:leads_waiting] %> still marked new
+<% if s[:quote_requests].any? -%>
+
+QUOTES TO SEND
+<% s[:quote_requests].each do |ticket| -%>
+- #<%= ticket.id %> <%= ticket.title %>: <%= ticket_url(ticket) %>
+<% end -%>
+<% end -%>
+<% if s[:leads].any? -%>
+
+NEW LEADS
+<% s[:leads].each do |lead| -%>
+- <%= lead.name %><%= " (#{lead.company})" if lead.company.present? %> - <%= lead.status.humanize %>
+<% end -%>
+<% end -%>
+<% if s[:overdue].any? -%>
+
+OVERDUE
+<% s[:overdue].each do |ticket| -%>
+- #<%= ticket.id %> <%= ticket.title %>: <%= ticket_url(ticket) %>
+<% end -%>
+<% end -%>
+
+Dashboard: <%= dashboard_url %>

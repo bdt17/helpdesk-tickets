@@ -154,8 +154,8 @@
           <dd><span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= @ticket.status.humanize %></span></dd>
           <dt>Priority</dt>
           <dd><span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %></span></dd>
-          <dt>Category</dt>
-          <dd><%= @ticket.category&.humanize || content_tag(:span, "Uncategorized", class: "text-muted") %></dd>
+          <dt>Type</dt>
+          <dd><%= @ticket.category_label || content_tag(:span, "Uncategorized", class: "text-muted") %></dd>
           <% if @ticket.swap_ticket_number %>
             <dt>Network Swap</dt>
             <dd>
