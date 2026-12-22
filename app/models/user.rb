@@ -21,6 +21,22 @@ class User < ApplicationRecord
   # instead to keep it - see Admin::UsersController).
   has_many :time_entries, dependent: :destroy
 
+  # IDs of users with any history - tickets filed or assigned, comments,
+  # logged time or announcements. Only users outside this set may be
+  # deleted (Admin::UsersController#destroy); everyone else is disabled.
+  def self.ids_with_history
+    [
+      Ticket.distinct.pluck(:user_id), Ticket.where.not(assignee_id: nil).distinct.pluck(:assignee_id),
+      Comment.distinct.pluck(:user_id), TimeEntry.distinct.pluck(:user_id),
+      Announcement.where.not(created_by_id: nil).distinct.pluck(:created_by_id)
+    ].flatten.compact.to_set
+  end
+
+  def unused?
+    organization_id.nil? && !tickets.exists? && !assigned_tickets.exists? && !comments.exists? &&
+      !time_entries.exists? && !Announcement.exists?(created_by_id: id)
+  end
+
   scope :staff, -> { where(role: [ :agent, :admin ]) }
 
   def staff?

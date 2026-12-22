@@ -45,7 +45,7 @@ Rails.application.routes.draw do
   resources :announcements, only: [ :index, :create, :update, :destroy ]
   get "/agents", to: "agents#index", as: :agents
   namespace :admin do
-    resources :users, only: [ :index, :create, :update ]
+    resources :users, only: [ :index, :create, :update, :destroy ]
   end
   get "/reports", to: "reports#index", as: :reports_index
 

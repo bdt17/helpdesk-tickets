@@ -75,10 +75,16 @@
                 <% end %>
               </td>
               <td class="text-end">
+                <% if user != current_user && user.organization_id.nil? && !@ids_with_history.include?(user.id) %>
+                  <%= button_to admin_user_path(user), method: :delete, class: "btn btn-sm btn-light border text-danger me-1", "aria-label": "Delete #{user.email}",
+                                form: { class: "d-inline", data: { turbo_confirm: "Permanently delete #{user.email}? This can't be undone. (It's only offered for accounts that were never used.)" } } do %>
+                    <i class="fa-solid fa-trash"></i>
+                  <% end %>
+                <% end %>
                 <% if user.active? %>
-                  <%= button_to "Disable", admin_user_path(user), method: :patch, params: { status: "disabled" }, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Disable #{user.email}? They'll be signed out and can't log in." } } %>
+                  <%= button_to "Disable", admin_user_path(user), method: :patch, params: { status: "disabled" }, class: "btn btn-sm btn-outline-danger", form: { class: "d-inline", data: { turbo_confirm: "Disable #{user.email}? They'll be signed out and can't log in." } } %>
                 <% else %>
-                  <%= button_to "Enable", admin_user_path(user), method: :patch, params: { status: "active" }, class: "btn btn-sm btn-outline-success" %>
+                  <%= button_to "Enable", admin_user_path(user), method: :patch, params: { status: "active" }, class: "btn btn-sm btn-outline-success", form: { class: "d-inline" } %>
                 <% end %>
               </td>
             </tr>
