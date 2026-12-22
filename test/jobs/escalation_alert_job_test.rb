@@ -2,6 +2,12 @@ require "test_helper"
 
 class EscalationAlertJobTest < ActiveJob::TestCase
   include ActionMailer::TestHelper
+
+  # ActiveJob::TestCase (unlike ActionMailer::TestCase) doesn't reset
+  # sent mail between tests, so assertions on `deliveries` saw emails
+  # from earlier tests and failed depending on test order.
+  setup { ActionMailer::Base.deliveries.clear }
+
   test "escalates an overdue ticket: bumps status, stamps escalated_at, emails the assignee" do
     ticket = tickets(:two) # in_progress, overdue (due_at 12h from... wait, adjust below), assignee: agent
     ticket.update_columns(due_at: 1.hour.ago, status: "open")
