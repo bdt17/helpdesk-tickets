@@ -9,7 +9,7 @@
   <h1 class="h3 fw-bold mb-1">Open a ticket</h1>
   <p class="text-muted small mb-4">IT problem, question, order or billing - tell us what you need and the right person will pick it up.</p>
 
-  <div class="row g-4" data-controller="article-suggestions" data-article-suggestions-url-value="<%= suggest_articles_path %>">
+  <div class="row g-4" data-controller="article-suggestions ticket-tips" data-article-suggestions-url-value="<%= suggest_articles_path %>">
     <div class="col-lg-8">
       <div class="card dash-card">
         <div class="card-body p-4">
@@ -19,16 +19,16 @@
     </div>
     <div class="col-lg-4">
       <div data-article-suggestions-target="results" aria-live="polite"></div>
-      <div class="card dash-card mb-3">
-        <div class="card-body">
-          <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-lightbulb text-warning me-1"></i> Tips for a faster fix</h2>
-          <ul class="tip-list small mb-0">
-            <li>What were you trying to do, and what happened instead?</li>
-            <li>Copy the exact error message, or attach a screenshot.</li>
-            <li>When did it start? Does it affect just you or everyone?</li>
-            <li>Which computer, app or location is involved?</li>
-          </ul>
-        </div>
+      <div class="card dash-card mb-3" aria-live="polite">
+        <% current_group = ticket_tip_group(@ticket.category) %>
+        <% TicketsHelper::TICKET_TIPS.each do |group, (heading, tips)| %>
+          <div class="card-body" data-ticket-tips-target="set" data-group="<%= group %>" <%= "hidden" unless group == current_group %>>
+            <h2 class="h6 fw-semibold mb-3"><i class="fa-solid fa-lightbulb text-warning me-1"></i> <%= heading %></h2>
+            <ul class="tip-list small mb-0">
+              <% tips.each do |tip| %><li><%= tip %></li><% end %>
+            </ul>
+          </div>
+        <% end %>
       </div>
       <div class="card dash-card">
         <div class="card-body">

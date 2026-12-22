@@ -1,4 +1,36 @@
 module TicketsHelper
+  # Sidebar tips on the new-ticket page, switched by request type (see
+  # ticket_tips_controller.js). Types not listed use "it".
+  TICKET_TIPS = {
+    "it" => [ "Tips for a faster fix", [
+      "What were you trying to do, and what happened instead?",
+      "Copy the exact error message, or attach a screenshot.",
+      "When did it start? Does it affect just you or everyone?",
+      "Which computer, app or location is involved?"
+    ] ],
+    "sales" => [ "Tips for a quick answer", [
+      "What are you looking to do or fix in your business?",
+      "How many people or locations does it involve?",
+      "Any budget or deadline we should know about?",
+      "Best way and time to reach you?"
+    ] ],
+    "order" => [ "Tips for an accurate quote", [
+      "What do you need, and how many?",
+      "Who is it for, and where will it be used?",
+      "Any brand, model or spec you prefer?",
+      "When do you need it by?"
+    ] ],
+    "billing" => [ "Tips for a quick answer", [
+      "Which invoice or charge is it about? Include the number if you have it.",
+      "What looks wrong, or what would you like changed?",
+      "Attach the invoice or a screenshot if you can."
+    ] ]
+  }.freeze
+
+  def ticket_tip_group(category)
+    TICKET_TIPS.key?(category.to_s) ? category.to_s : "it"
+  end
+
   # Staff link from a helpdesk ticket to the matching ticket in the Network
   # Swap app. NETWORK_SWAP_URL overrides the address (e.g. a custom domain).
   def network_swap_ticket_url(number)

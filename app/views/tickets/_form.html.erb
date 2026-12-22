@@ -38,7 +38,8 @@
 
   <div class="form-group mb-3">
     <%= f.label :category, "What's this about?", class: "form-label fw-semibold" %>
-    <%= f.select :category, grouped_options_for_select(Ticket.grouped_category_options, ticket.category), { include_blank: "Not sure" }, class: "form-select" %>
+    <%= f.select :category, grouped_options_for_select(Ticket.grouped_category_options, ticket.category), { include_blank: "Not sure" },
+                 class: "form-select", data: (ticket.persisted? ? {} : { action: "change->ticket-tips#update" }) %>
     <% if TicketCategorizer.configured? %>
       <div class="form-text">Leave blank and we'll suggest one automatically.</div>
     <% end %>
