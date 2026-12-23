@@ -2,7 +2,8 @@ require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Email-to-ticket (TicketsMailbox): the inbound provider that posts mail
-  # to /rails/action_mailbox/<provider>/inbound_emails. Off until
+  # to /rails/action_mailbox/<provider>/inbound_emails (Resend posts to
+  # /webhooks/resend instead - Rails has no built-in support). Off until
   # ACTION_MAILBOX_INGRESS is set; see docs/EMAIL_TO_TICKET.md.
   config.action_mailbox.ingress = ENV["ACTION_MAILBOX_INGRESS"].to_s.strip.downcase.presence&.to_sym
 

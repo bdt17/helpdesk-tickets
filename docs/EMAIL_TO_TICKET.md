@@ -17,38 +17,48 @@ reply is added to that ticket as a comment. Code: `app/mailboxes/tickets_mailbox
 ```
 client -> support@thomasinformationtechnology.com
        -> ImprovMX (the domain's MX) forwards it
-       -> Postmark inbound address (…@inbound.postmarkapp.com)
-       -> Postmark posts it to the helpdesk
+       -> Resend receiving address (support@<id>.resend.app)
+       -> Resend notifies the helpdesk, which downloads the email
 ```
+
+Resend already sends the helpdesk's email. Receiving is on its free plan,
+and each email received counts toward the same quota as email sent (free:
+3,000 a month, 100 a day).
 
 ## Setup (about 15 minutes)
 
-1. **Make a password** for the helpdesk endpoint. In a terminal:
-   `openssl rand -hex 32`. Don't paste it anywhere except steps 2 and 3.
-2. **Render** -> helpdesk-tickets -> Environment, add:
-   - `ACTION_MAILBOX_INGRESS` = `postmark`
-   - `RAILS_INBOUND_EMAIL_PASSWORD` = the password from step 1
+Paste the two secrets below only into Render.
 
-   Save; Render redeploys.
-3. **Postmark** (https://account.postmarkapp.com): open your server (or
-   create one), then **Default Inbound Stream** -> **Setup Instructions /
-   Settings**:
-   - Webhook URL:
-     `https://actionmailbox:PASSWORD@thomasinformationtechnology.com/rails/action_mailbox/postmark/inbound_emails`
-     (PASSWORD = step 1)
-   - Tick **Include raw email content in JSON payload**. Required.
-   - Copy the **inbound address** shown (`…@inbound.postmarkapp.com`).
-4. **ImprovMX** (https://app.improvmx.com) -> thomasinformationtechnology.com:
-   set the `support` alias to forward to the Postmark inbound address.
-   To keep a copy in your own inbox too, list both addresses separated by
-   a comma.
-5. **Test**: from a client account's email address, send a message to
-   support@. A ticket should appear within a minute. Reply to the
-   "We received your ticket" email and the reply shows up as a comment.
+1. **Receiving address.** https://resend.com/emails -> **Receiving** tab ->
+   three-dots menu -> **Receiving address**. Copy the domain
+   (`<id>.resend.app`); any name in front of it works, so use
+   `support@<id>.resend.app`.
+2. **API key.** Resend -> **API Keys** -> create one named "Helpdesk
+   inbound" with **Full access** (a sending-only key is not expected to be
+   able to read received email).
+3. **Webhook.** Resend -> **Webhooks** -> add
+   `https://thomasinformationtechnology.com/webhooks/resend` with the event
+   **email.received**. Copy its signing secret (`whsec_...`).
+4. **Render** -> helpdesk-tickets -> Environment, add and save:
+   - `ACTION_MAILBOX_INGRESS` = `resend`
+   - `RESEND_INBOUND_API_KEY` = the key from step 2
+   - `RESEND_WEBHOOK_SECRET` = the secret from step 3
+5. **ImprovMX** (https://app.improvmx.com) -> thomasinformationtechnology.com:
+   once Render has redeployed, add the address from step 1 to the `support`
+   alias. Keep your own inbox there too, separated by a comma, so you still
+   get a copy of everything.
+6. **Test** from a client account's email address (staff addresses are
+   refused): email support@. A ticket should appear within a minute or two.
+   Reply to the "We received your ticket" email and the reply shows up as a
+   comment.
 
-Mailgun or SendGrid work too: set `ACTION_MAILBOX_INGRESS` to `mailgun` or
-`sendgrid` and follow the Rails Action Mailbox guide for that provider's
-webhook URL (Mailgun also needs `MAILGUN_INGRESS_SIGNING_KEY`).
+If nothing arrives, check in order: ImprovMX logs, Resend's Receiving tab,
+the webhook's delivery log in Resend (401 = wrong signing secret, 404 =
+`ACTION_MAILBOX_INGRESS` isn't `resend`), then Render's logs for
+`ResendInboundJob`.
+
+Postmark, Mailgun and SendGrid also work: set `ACTION_MAILBOX_INGRESS` to
+that name and follow the Rails Action Mailbox guide.
 
 ## Turning it off
 
