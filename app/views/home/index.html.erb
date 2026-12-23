@@ -255,6 +255,7 @@
                 <%= f.label :message, "How can we help?", class: "form-label fw-semibold small" %>
                 <%= f.text_area :message, rows: 4, class: "form-control", maxlength: 5000 %>
               </div>
+              <%= hidden_field_tag :form_token, LeadSpamCheck.form_token, id: nil %>
               <%# Honeypot - hidden from people, filled in by bots (see LeadsController#create). %>
               <div class="d-none" aria-hidden="true">
                 <%= label_tag :website, "Website" %>

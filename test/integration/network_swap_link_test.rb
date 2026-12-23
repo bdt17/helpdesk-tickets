@@ -2,11 +2,13 @@ require "test_helper"
 
 class NetworkSwapLinkTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
+  include ActiveSupport::Testing::TimeHelpers
 
   setup { Rails.cache.clear }
 
   test "new contact-form leads are queued for the Network Swap app only when the token is set" do
-    params = { lead: { name: "Sam", email: "sam@buyer.example", company: "Co", message: "Hi" } }
+    form_token = travel_to(1.minute.ago) { LeadSpamCheck.form_token }
+    params = { form_token: form_token, lead: { name: "Sam", email: "sam@buyer.example", company: "Co", message: "Hi" } }
     assert_no_enqueued_jobs(only: LeadForwardJob) { post leads_url, params: params }
 
     ENV["NETWORK_SWAP_API_TOKEN"] = "shared-token"

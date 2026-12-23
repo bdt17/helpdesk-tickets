@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Ticket list bulk bar (on the #bulk-form element). The row checkboxes sit
+// Ticket and lead list bulk bar (on the #bulk-form element). The row checkboxes sit
 // in the table, outside this element, and join the form with form="...",
 // so changes are picked up at the document level.
 export default class extends Controller {
