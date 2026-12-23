@@ -10,7 +10,7 @@ class LeadsController < ApplicationController
 
   def index
     @status = params[:status].presence_in(Lead::STATUSES)
-    @leads = (@status ? Lead.where(status: @status) : Lead.all).order(created_at: :desc)
+    @leads = (@status ? Lead.where(status: @status) : Lead.not_spam).order(created_at: :desc)
     @counts = Lead.group(:status).count
   end
 
@@ -20,7 +20,11 @@ class LeadsController < ApplicationController
     return redirect_to(root_path, notice: thanks_message) if params[:website].present?
 
     @lead = Lead.new(lead_params)
+    @lead.status = "spam" if LeadSpamCheck.spam?(@lead, params[:form_token])
     if @lead.save
+      # Same reply either way, so a bot can't tell it was caught.
+      return redirect_to(root_path, notice: thanks_message) if @lead.status == "spam"
+
       User.admin.find_each { |admin| LeadMailer.received(@lead, admin).deliver_later }
       LeadForwardJob.perform_later(@lead) if LeadForwardJob.configured?
       redirect_to root_path, notice: thanks_message
@@ -36,6 +40,17 @@ class LeadsController < ApplicationController
     else
       redirect_to leads_path, alert: lead.errors.full_messages.to_sentence
     end
+  end
+
+  # Staff: set the status of several leads at once, e.g. to clear out spam.
+  def bulk_update
+    status = params[:status].presence_in(Lead::STATUSES)
+    leads = Lead.where(id: Array(params[:lead_ids]))
+    back = leads_path(status: params[:return_status].presence_in(Lead::STATUSES))
+    return redirect_to(back, alert: "Pick some leads and a status.") if status.nil? || leads.none?
+
+    updated = leads.to_a.count { |lead| lead.update(status: status) }
+    redirect_to back, notice: "#{helpers.pluralize(updated, 'lead')} marked #{status}."
   end
 
   private

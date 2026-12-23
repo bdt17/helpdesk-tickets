@@ -41,7 +41,9 @@ Rails.application.routes.draw do
     delete "quote_request", to: "quote_requests#destroy"
   end
   get "/reports/billable", to: "billable_time#index", as: :billable_time
-  resources :leads, only: [ :index, :create, :update ]
+  resources :leads, only: [ :index, :create, :update ] do
+    patch :bulk_update, on: :collection
+  end
   resources :saved_replies, path: "saved-replies", except: [ :show, :new ]
   resources :announcements, only: [ :index, :create, :update, :destroy ]
   get "/agents", to: "agents#index", as: :agents

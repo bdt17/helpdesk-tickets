@@ -15,7 +15,7 @@ class WeeklySummary
     resolved = Ticket.where(resolved_at: period)
     rated = resolved.where.not(satisfaction_rating: nil)
     quotes = Ticket.where.not(quote_requested_at: nil).where(quote_sent_at: nil).order(:quote_requested_at)
-    leads = Lead.where(created_at: period).order(created_at: :desc)
+    leads = Lead.not_spam.where(created_at: period).order(created_at: :desc)
     billable = TimeEntry.billable
 
     {

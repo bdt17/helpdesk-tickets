@@ -1,5 +1,5 @@
 <% content_for :title, "Leads — Thomas IT Helpdesk" %>
-<% lead_badge = { "new" => "bg-primary", "contacted" => "bg-info text-dark", "won" => "bg-success", "lost" => "bg-secondary" } %>
+<% lead_badge = { "new" => "bg-primary", "contacted" => "bg-info text-dark", "won" => "bg-success", "lost" => "bg-secondary", "spam" => "bg-dark" } %>
 
 <div class="container-xxl px-3 px-md-4 py-4">
   <div class="mb-4">
@@ -10,7 +10,7 @@
   <ul class="nav nav-pills pill-tabs mb-3">
     <li class="nav-item">
       <%= link_to leads_path, class: "nav-link #{"active" unless @status}" do %>
-        All <span class="pill-count"><%= @counts.values.sum %></span>
+        All <span class="pill-count"><%= @counts.except("spam").values.sum %></span>
       <% end %>
     </li>
     <% Lead::STATUSES.each do |status| %>
@@ -22,16 +22,30 @@
     <% end %>
   </ul>
 
+  <% if @status == "spam" %>
+    <p class="small text-muted">Suspected spam is held here: no email was sent and it wasn't copied to Network Swap. Spotted a real customer? Set them back to New.</p>
+  <% end %>
+
   <% if @leads.any? %>
+    <%# The row checkboxes below join this form via form="bulk-form". %>
+    <%= form_with url: bulk_update_leads_path, method: :patch, id: "bulk-form",
+                  class: "card dash-card p-2 mb-2 d-flex flex-row flex-wrap align-items-center gap-2",
+                  data: { controller: "bulk-select" } do %>
+      <%= hidden_field_tag :return_status, @status, id: nil %>
+      <span class="small text-muted px-1"><strong data-bulk-select-target="count">0</strong> selected</span>
+      <%= select_tag :status, options_for_select(Lead::STATUSES.map { |s| [ s.humanize, s ] }, @status == "spam" ? "new" : "spam"), id: "bulk_status", class: "form-select form-select-sm w-auto", "aria-label": "Status for selected leads" %>
+      <%= submit_tag "Apply", class: "btn btn-sm btn-primary", disabled: true, data: { bulk_select_target: "submit" } %>
+    <% end %>
     <div class="card dash-card">
       <div class="table-responsive">
         <table class="table table-hover mb-0 align-middle">
           <thead>
-            <tr><th>Contact</th><th>Message</th><th>Received</th><th>Status</th></tr>
+            <tr><th style="width: 1%;"><input type="checkbox" class="form-check-input bulk-all" aria-label="Select all leads on this page" form="bulk-form"></th><th>Contact</th><th>Message</th><th>Received</th><th>Status</th></tr>
           </thead>
           <tbody>
             <% @leads.each do |lead| %>
               <tr>
+                <td><input type="checkbox" class="form-check-input bulk-row" name="lead_ids[]" value="<%= lead.id %>" form="bulk-form" aria-label="Select lead from <%= lead.name %>"></td>
                 <td style="min-width: 220px;">
                   <div class="fw-semibold"><%= lead.name %></div>
                   <% if lead.company.present? %><div class="small text-muted"><%= lead.company %></div><% end %>
