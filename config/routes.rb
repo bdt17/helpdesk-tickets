@@ -70,5 +70,6 @@ Rails.application.routes.draw do
 
   namespace :webhooks do
     post "stripe", to: "stripe#create"
+    post "resend", to: "resend#create"
   end
 end

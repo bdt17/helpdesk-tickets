@@ -13,7 +13,9 @@ class TicketsMailbox < ApplicationMailbox
   # Where a reply stops being new text and starts quoting older mail.
   QUOTE_HEADERS = [
     /^-*\s*Reply above this line.*$/i,
-    /^On\b.{0,300}?\bwrote:\s*$/m,
+    # May wrap onto a second line, but never past a blank one, so a message
+    # that itself starts "On Monday..." isn't mistaken for the quote header.
+    /^On\b[^\n]{0,300}(\n[^\n]{0,300})?\bwrote:[ \t]*$/,
     /^-+\s*Original Message\s*-+\s*$/i,
     /^_{20,}\s*$/,
     /^From:\s.+$\n^(Sent|Date):\s/i
@@ -65,7 +67,8 @@ class TicketsMailbox < ApplicationMailbox
   end
 
   def open_ticket(sender)
-    body = reply_text
+    # Quoted text is kept here: in a forwarded email it's the whole point.
+    body = without_signature(plain_body).strip.truncate(20_000)
     ticket = sender.tickets.build(
       title: subject_line.presence&.truncate(150) || body.lines.first.to_s.strip.truncate(80).presence || "Email from #{sender.email}",
       description: body
@@ -85,9 +88,12 @@ class TicketsMailbox < ApplicationMailbox
       text = plain_body
       cut = QUOTE_HEADERS.filter_map { |pattern| text.index(pattern) }.min
       text = text[0...cut] if cut
-      text = text.split(/^-- ?$/).first.to_s
-      text.lines.reject { |line| line.start_with?(">") }.join.gsub(/\n{3,}/, "\n\n").strip.truncate(20_000)
+      without_signature(text).lines.reject { |line| line.start_with?(">") }.join.gsub(/\n{3,}/, "\n\n").strip.truncate(20_000)
     end
+  end
+
+  def without_signature(text)
+    text.split(/^-- ?$/).first.to_s
   end
 
   def plain_body
@@ -105,10 +111,8 @@ class TicketsMailbox < ApplicationMailbox
   end
 
   def decode(part)
-    part.decoded.to_s.dup.force_encoding(part.charset.presence || "UTF-8")
-        .encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
-  rescue ArgumentError, Encoding::ConverterNotFoundError
-    part.decoded.to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "")
+    # Mail has already converted text to UTF-8 from the part's charset.
+    part.decoded.to_s.encode("UTF-8", invalid: :replace, undef: :replace, replace: "").scrub("")
   end
 
   def html_to_text(html)

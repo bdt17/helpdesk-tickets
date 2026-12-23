@@ -2,8 +2,9 @@
 # ticket, or a comment when they reply to one of our ticket emails.
 # Turned on in Render by setting ACTION_MAILBOX_INGRESS to the inbound
 # provider that posts mail to us (see TicketsMailbox, docs/EMAIL_TO_TICKET.md).
+# Resend goes through Webhooks::ResendController; Rails handles the others.
 module EmailToTicket
-  INGRESSES = %w[postmark mailgun sendgrid mandrill relay].freeze
+  INGRESSES = %w[resend postmark mailgun sendgrid mandrill relay].freeze
 
   def self.ingress
     value = ENV["ACTION_MAILBOX_INGRESS"].to_s.strip.downcase

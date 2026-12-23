@@ -74,6 +74,28 @@ class TicketsMailboxTest < ActionMailbox::TestCase
     assert_equal "Wifi is down & slow\nRoom 4", client.tickets.order(:id).last.description
   end
 
+  test "accented characters survive older email encodings" do
+    source = "From: #{client.email}\r\nTo: #{SUPPORT}\r\nSubject: Menu\r\nMIME-Version: 1.0\r\n" \
+             "Content-Type: text/plain; charset=ISO-8859-1\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nCaf=E9 printer down"
+    create_inbound_email_from_source(source, status: :processing).route
+    assert_equal "Café printer down", client.tickets.order(:id).last.description
+  end
+
+  test "a reply that itself starts with On isn't mistaken for quoted history" do
+    ticket = Ticket.create!(user: client, title: "VPN", description: "x")
+    receive_inbound_email_from_mail(from: client.email, to: SUPPORT, subject: "Re: ##{ticket.id}",
+                                    body: "On Monday it broke again.\nPlease help.\n\nOn Tue, Dec 22, 2026 Thomas IT wrote:\n> hi")
+    assert_equal "On Monday it broke again.\nPlease help.", ticket.comments.last.body
+  end
+
+  test "a forwarded email keeps the forwarded text" do
+    receive_inbound_email_from_mail(from: client.email, to: SUPPORT, subject: "Fwd: Error",
+                                    body: "---------- Forwarded message ---------\nFrom: Bob <bob@example.com>\nDate: Tue, Dec 22, 2026\n\nThe scanner shows E42")
+    ticket = client.tickets.order(:id).last
+    assert_equal "Error", ticket.title
+    assert_match "The scanner shows E42", ticket.description
+  end
+
   test "unknown senders get a sign-up reply and no ticket" do
     assert_no_difference -> { Ticket.count } do
       inbound = perform_enqueued_jobs { receive_inbound_email_from_mail(from: "stranger@example.net", to: SUPPORT, subject: "Quote?", body: "Hi") }
