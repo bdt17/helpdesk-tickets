@@ -82,6 +82,15 @@ class ResendInboundTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an email that can't be saved yet is retried, not lost" do
+    details = { raw: { download_url: "https://files.example/raw" } }.to_json
+    stub_resend("api.resend.com" => [ Net::HTTPOK, details ], "files.example" => [ Net::HTTPOK, "Subject: x\r\n\r\ny" ]) do
+      ActiveStorage::Blob.service.stub(:upload, ->(*, **) { raise Errno::EACCES }) do
+        assert_enqueued_with(job: ResendInboundJob) { ResendInboundJob.perform_now("em_1") }
+      end
+    end
+  end
+
   test "a Resend outage is retried" do
     stub_resend("api.resend.com" => [ Net::HTTPInternalServerError, "" ]) do
       assert_enqueued_with(job: ResendInboundJob) { ResendInboundJob.perform_now("em_1") }

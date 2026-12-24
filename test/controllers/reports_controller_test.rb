@@ -82,6 +82,22 @@ class ReportsControllerTest < ActionDispatch::IntegrationTest
     ENV.delete("SMTP_ADDRESS")
   end
 
+  test "attachment storage is only healthy when it can be written to" do
+    sign_in users(:admin)
+    Dir.mktmpdir do |dir|
+      ENV["ACTIVE_STORAGE_ROOT"] = "#{dir}/storage"
+      get reports_index_url
+      assert_select "li.health-check[data-ok=true]", text: /persistent disk/
+
+      File.write("#{dir}/file", "")
+      ENV["ACTIVE_STORAGE_ROOT"] = "#{dir}/file/storage" # can't be created, like a missing disk
+      get reports_index_url
+      assert_select "li.health-check[data-ok=false]", text: /persistent disk/
+    end
+  ensure
+    ENV.delete("ACTIVE_STORAGE_ROOT")
+  end
+
   test "agents see reports but not revenue" do
     sign_in users(:agent)
     get reports_index_url
