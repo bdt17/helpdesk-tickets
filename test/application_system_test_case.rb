@@ -21,6 +21,20 @@ module ChromeWildcardStorageClearFix
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeWildcardStorageClearFix)
 
+# When a page is replaced while Capybara is reading it, Chrome 158 can answer
+# with a generic UnknownError ("Node with given id does not belong to the
+# document") instead of a stale element error. Capybara retries the stale
+# kind until its wait time runs out; treat this one message the same way.
+module ChromePageSwapRetry
+  private
+
+  def catch_error?(error, errors = nil)
+    super || (error.is_a?(Selenium::WebDriver::Error::UnknownError) &&
+      error.message.include?("does not belong to the document"))
+  end
+end
+Capybara::Node::Base.prepend(ChromePageSwapRetry)
+
 # Find fields by aria-label too (e.g. the row checkboxes in tables).
 Capybara.enable_aria_label = true
 
