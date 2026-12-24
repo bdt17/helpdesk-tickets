@@ -21,6 +21,9 @@ module ChromeWildcardStorageClearFix
 end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeWildcardStorageClearFix)
 
+# Find fields by aria-label too (e.g. the row checkboxes in tables).
+Capybara.enable_aria_label = true
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
 
