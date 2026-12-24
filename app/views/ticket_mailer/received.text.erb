@@ -12,5 +12,5 @@ For a business-stopping emergency, call <%= BusinessHours.emergency_phone %>.
 <% end -%>
 <% end -%>
 
-You'll get an email when we reply. To add details or screenshots, open your ticket:
+You'll get an email when we reply. To add details or screenshots, <%= EmailToTicket.enabled? && !@recipient.staff? ? "reply to this email or open your ticket" : "open your ticket" %>:
 <%= ticket_url(@ticket) %>
