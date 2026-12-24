@@ -21,6 +21,10 @@ Rails.application.configure do
 
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
   config.log_tags = [ :request_id ]
+  # Rails logs to log/production.log by default, which Render doesn't show
+  # and wipes on every deploy. STDOUT is what appears under Logs there.
+  config.logger = ActiveSupport::TaggedLogging.logger(STDOUT)
+  config.silence_healthcheck_path = "/health"
 
   # Render terminates SSL at the edge and forwards plain HTTP internally.
   # assume_ssl tells Rails every request arrived over HTTPS regardless of

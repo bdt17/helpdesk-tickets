@@ -8,7 +8,9 @@ class ResendInboundJob < ApplicationJob
 
   class FetchError < StandardError; end
 
-  retry_on FetchError, Net::OpenTimeout, Net::ReadTimeout, SocketError, Errno::ECONNREFUSED, Errno::ECONNRESET,
+  # SystemCallError covers both dropped connections and storage that can't
+  # be written to. Eight tries stretch over about an hour.
+  retry_on FetchError, Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError,
            wait: :polynomially_longer, attempts: 8
 
   def perform(email_id)

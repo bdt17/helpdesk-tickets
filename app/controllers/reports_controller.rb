@@ -110,7 +110,7 @@ class ReportsController < ApplicationController
     {
       "Background jobs running (emails, AI, SLA escalation)" => jobs_running?,
       "Outgoing email configured (SMTP_ADDRESS)" => ENV["SMTP_ADDRESS"].present?,
-      "Attachments on a persistent disk (ACTIVE_STORAGE_ROOT)" => ENV["ACTIVE_STORAGE_ROOT"].present?,
+      "Attachments on a persistent disk (ACTIVE_STORAGE_ROOT)" => storage_ready?,
       "Error alerts enabled (SENTRY_DSN)" => ENV["SENTRY_DSN"].present?,
       "AI categorization enabled (ANTHROPIC_API_KEY)" => TicketCategorizer.configured?
     }.merge(Plan.billing_enabled? ? stripe_health : {})
@@ -151,6 +151,16 @@ class ReportsController < ApplicationController
          .sort_by { |_, row| [ -row[:minutes], -row[:tickets] ] }
          .first(10)
          .map { |client, row| row.merge(client: client) }
+  end
+
+  # The setting alone isn't enough: with no disk attached there, every
+  # upload and every incoming email fails.
+  def storage_ready?
+    root = ENV["ACTIVE_STORAGE_ROOT"].presence or return false
+    FileUtils.mkdir_p(root)
+    File.writable?(root)
+  rescue SystemCallError
+    false
   end
 
   def jobs_running?
