@@ -129,8 +129,11 @@ class TicketsMailboxTest < ActionMailbox::TestCase
   test "the reply hint shows in client emails only when email-to-ticket is on" do
     ticket = Ticket.create!(user: client, title: "VPN", description: "x")
     assert_no_match "Reply above this line", TicketMailer.received(ticket).text_part.body.to_s
+    assert_no_match "reply to this email", TicketMailer.received(ticket).text_part.body.to_s
     ENV["ACTION_MAILBOX_INGRESS"] = "postmark"
     assert_match "Reply above this line to add to ticket ##{ticket.id}", TicketMailer.received(ticket).text_part.body.to_s
+    assert_match "reply to this email or open your ticket", TicketMailer.received(ticket).text_part.body.to_s
+    assert_match "reply to this email or open your ticket", TicketMailer.received(ticket).html_part.body.to_s
     assert_no_match "Reply above this line", TicketMailer.new_ticket(ticket, users(:agent)).text_part.body.to_s
   ensure
     ENV.delete("ACTION_MAILBOX_INGRESS")
