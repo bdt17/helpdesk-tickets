@@ -103,6 +103,10 @@
           </li>
         <% end %>
       </ul>
+      <div class="card-body border-top d-flex flex-wrap align-items-center gap-2 small">
+        <%= button_to "Email me a test", test_email_path, class: "btn btn-sm btn-outline-primary" %>
+        <span class="text-muted">A green check only means email is set up. This checks that it reaches <%= current_user.email %>.</span>
+      </div>
     </div>
 
     <%= render "upsell", upsell: @upsell %>
