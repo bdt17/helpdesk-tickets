@@ -19,6 +19,10 @@ class ArticlesController < ApplicationController
   # HTML fragment the article-suggestions Stimulus controller drops into the
   # page. Published articles only, so it reveals nothing /help doesn't.
   def suggest
+    # Runs in the background while someone types, so it can finish after they
+    # submit. Don't send the session cookie back: it would overwrite the
+    # newer one and lose the "Ticket opened" message.
+    request.session_options[:skip] = true
     @suggestions = params[:q].to_s.length >= 8 ? Article.suggestions_for(params[:q].to_s.first(500)) : []
     render partial: "articles/suggestions", locals: { articles: @suggestions }
   end
