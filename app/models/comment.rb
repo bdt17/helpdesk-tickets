@@ -14,8 +14,9 @@ class Comment < ApplicationRecord
   def track_awaiting_reply
     if user&.staff?
       ticket.update_columns(awaiting_reply_since: nil) unless internal?
-    elsif ticket.awaiting_reply_since.nil?
-      ticket.update_columns(awaiting_reply_since: created_at)
+    else
+      ticket.update_columns(awaiting_reply_since: created_at) if ticket.awaiting_reply_since.nil?
+      ticket.back_to_staff! if ticket.waiting?
     end
   end
 end

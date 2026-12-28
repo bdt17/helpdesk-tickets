@@ -1,0 +1,12 @@
+<%= render "reply_hint" %>
+Hi <%= @recipient.email %>,
+
+We're still working on ticket #<%= @ticket.id %> <%= @ticket.title %>, but we need your answer to continue.
+<% if @question&.user&.staff? -%>
+
+"<%= @question.body.truncate(1000) %>"
+<% end -%>
+
+<%= EmailToTicket.enabled? ? "Reply to this email or on the ticket" : "Reply on the ticket" %>, and we'll pick it straight back up. Already sorted? Tell us that too and we'll close it.
+
+Open your ticket: <%= ticket_url(@ticket) %>

@@ -5,4 +5,8 @@ Hi <%= @recipient.email %>,
 
 <%= @comment.body %>
 
+<% if @ticket.waiting? && !@recipient.staff? && !@comment.internal? -%>
+We need your answer to continue. <%= EmailToTicket.enabled? ? "Reply to this email or on the ticket" : "Reply on the ticket" %>, and we'll pick it straight back up.
+
+<% end -%>
 View ticket: <%= ticket_url(@ticket) %>

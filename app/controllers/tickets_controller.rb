@@ -168,7 +168,8 @@ class TicketsController < ApplicationController
     # "unresolved" (open + in progress) and assignee "none" back the
     # dashboard's clickable stats; they aren't real column values.
     if params[:status] == "unresolved"
-      scope = scope.unresolved
+      # Staff's to-do list leaves out tickets waiting on the client.
+      scope = current_user.staff? ? scope.with_staff : scope.unresolved
     elsif params[:status].present?
       scope = scope.where(status: params[:status])
     end

@@ -33,7 +33,7 @@ class ReportsController < ApplicationController
 
       {
         agent: agent,
-        open: scope.where(assignee: agent).unresolved.count,
+        open: scope.where(assignee: agent).with_staff.count,
         resolved: resolved.count,
         avg_resolution_hours: hours.any? ? (hours.sum / hours.size).round(1) : nil
       }

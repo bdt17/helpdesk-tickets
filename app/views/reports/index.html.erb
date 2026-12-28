@@ -206,7 +206,7 @@
         <div class="card-body">
           <% Ticket.statuses.keys.each do |status| %>
             <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
-              <span class="fw-semibold"><%= status.humanize %></span>
+              <span class="fw-semibold"><%= ticket_status_label(status) %></span>
               <span class="badge <%= ticket_status_badge_class(status) %> px-3 py-2"><%= @by_status[status] || 0 %></span>
             </div>
           <% end %>

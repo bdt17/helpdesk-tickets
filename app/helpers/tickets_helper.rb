@@ -40,6 +40,7 @@ module TicketsHelper
   STATUS_BADGE_CLASSES = {
     "open" => "bg-primary",
     "in_progress" => "bg-info text-dark",
+    "waiting" => "bg-warning text-dark",
     "resolved" => "bg-success",
     "closed" => "bg-secondary"
   }.freeze
@@ -68,6 +69,13 @@ module TicketsHelper
       window = Ticket::SLA_WINDOWS.fetch(priority.to_sym).inspect
       [ "#{URGENCY_LABELS.fetch(priority)} (response within #{window})", priority ]
     end
+  end
+
+  # Clients see "Waiting on you" for what staff call "Waiting on client".
+  def ticket_status_label(status)
+    return status.to_s.humanize unless status.to_s == "waiting"
+
+    current_user.staff? ? "Waiting on client" : "Waiting on you"
   end
 
   def ticket_status_badge_class(status)

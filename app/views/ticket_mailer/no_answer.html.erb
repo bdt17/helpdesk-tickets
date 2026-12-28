@@ -1,0 +1,8 @@
+<h2 style="margin-top: 0;">The client hasn't answered</h2>
+<p>
+  <strong><%= @ticket.user&.email || "The requester" %></strong> hasn't replied on
+  <strong>#<%= @ticket.id %> <%= @ticket.title %></strong> in <%= @days %> days, even after a reminder.
+  It's back on your open list.
+</p>
+<p>You could call them, ask again, or mark it resolved.</p>
+<%= email_button "Open ticket", ticket_url(@ticket) %>
