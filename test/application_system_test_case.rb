@@ -39,7 +39,11 @@ Capybara::Node::Base.prepend(ChromePageSwapRetry)
 Capybara.enable_aria_label = true
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ]
+  # CHROME_BIN picks the browser, e.g. where only the Chromium snap is installed:
+  #   CHROME_BIN=/snap/chromium/current/usr/lib/chromium-browser/chrome bin/rails test:system
+  driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
+    options.binary = ENV["CHROME_BIN"] if ENV["CHROME_BIN"].present?
+  end
 
   private
 
