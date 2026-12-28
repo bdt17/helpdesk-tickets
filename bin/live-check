@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
-# Checks the live site from outside, changing nothing. Run hourly by
-# .github/workflows/live-check.yml, or by hand: bin/live-check
+# Checks the live helpdesk and Network Swap from outside, changing nothing.
+# Run hourly by .github/workflows/live-check.yml, or by hand: bin/live-check
 # Uses only Ruby's standard library, so it needs no bundle install.
 require "json"
 require "net/http"
@@ -28,27 +28,33 @@ def page(url, text)
   raise "the page is missing #{text.inspect}" unless response.body.dup.force_encoding("UTF-8").include?(text)
 end
 
+def private_page(url, sign_in_path)
+  response = request(url)
+  return if response.code == "302" && response["Location"].to_s.include?(sign_in_path)
+
+  raise "a signed-out visitor to #{URI(url).path} got #{response.code}"
+end
+
+# A status page: names with true or false.
+def all_true(url)
+  response = request(url)
+  failing = JSON.parse(response.body).reject { |_, ok| ok }.keys
+  raise "not working: #{failing.join(', ')}" if failing.any?
+  raise "answered #{response.code}, not 200" unless response.code == "200"
+end
+
 CHECKS = {
   "Home page" => -> { page("#{SITE}/", "Thomas Information Technology") },
   "Sign-up form" => -> { page("#{SITE}/signup", 'name="user[email]"') },
   "Sign-in form" => -> { page("#{SITE}/users/sign_in", 'name="user[password]"') },
   "Help Center" => -> { page("#{SITE}/help", "Help Center") },
   "Services page" => -> { page("#{SITE}/services", "Managed IT Help Desk") },
-  "Tickets are private" => -> {
-    response = request("#{SITE}/tickets")
-    raise "a signed-out visitor got #{response.code}" unless response.code == "302" && response["Location"].to_s.include?("sign_in")
-  },
+  "Tickets are private" => -> { private_page("#{SITE}/tickets", "sign_in") },
   "Incoming email is on and refuses fakes" => -> {
     code = request("#{SITE}/webhooks/resend", Net::HTTP::Post).code
     raise "an unsigned message got #{code}, not 401" unless code == "401"
   },
-  "Behind the scenes" => -> {
-    response = request("#{SITE}/health/status")
-    results = JSON.parse(response.body)
-    failing = results.reject { |_, ok| ok }.keys
-    raise "not working: #{failing.join(', ')}" if failing.any?
-    raise "answered #{response.code}, not 200" unless response.code == "200"
-  },
+  "Behind the scenes" => -> { all_true("#{SITE}/health/status") },
   "Security certificate" => -> {
     uri = URI(SITE)
     next unless uri.scheme == "https"
@@ -58,10 +64,18 @@ CHECKS = {
       raise "expires in #{days} days" if days < CERTIFICATE_DAYS
     end
   },
-  "Network Swap app" => -> {
-    code = request("#{SWAP}/up").code
-    raise "answered #{code}, not 200" unless code == "200"
-  }
+  "Network Swap: website" => -> { page("#{SWAP}/welcome", "Thomas Information Technology") },
+  "Network Swap: pricing" => -> { page("#{SWAP}/pricing", "Pricing") },
+  "Network Swap: staff sign-in" => -> { page("#{SWAP}/session/new", 'name="password"') },
+  "Network Swap: client portal sign-in" => -> { page("#{SWAP}/portal/session/new", 'name="password"') },
+  "Network Swap: clients and invoices are private" => -> {
+    %w[/clients /invoices /portal].each { |path| private_page("#{SWAP}#{path}", "session/new") }
+  },
+  "Network Swap: payment updates refuse fakes" => -> {
+    code = request("#{SWAP}/webhooks/stripe", Net::HTTP::Post).code
+    raise "an unsigned message got #{code}, not 400" unless code == "400"
+  },
+  "Network Swap: behind the scenes" => -> { all_true("#{SWAP}/api/health/status") }
 }.freeze
 
 failures = {}
