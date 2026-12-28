@@ -1,0 +1,51 @@
+<% content_for :title, "Clients — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Clients</h1>
+      <p class="text-muted small mb-0">Search by name, company, email or phone number.</p>
+    </div>
+    <%= form_with url: clients_path, method: :get, class: "d-flex gap-2", role: "search" do %>
+      <%= search_field_tag :q, @query, class: "form-control form-control-sm", placeholder: "Name, company, phone…", "aria-label": "Search clients" %>
+      <%= submit_tag "Search", name: nil, class: "btn btn-sm btn-outline-primary" %>
+    <% end %>
+  </div>
+
+  <% if @clients.any? %>
+    <div class="card dash-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Client</th><th>Phone</th><th>Open tickets</th><th class="d-none d-md-table-cell">Last ticket</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @clients.each do |client| %>
+              <tr>
+                <td>
+                  <%= link_to client.client_name, client_path(client), class: "fw-semibold text-decoration-none" %>
+                  <% if client.disabled? %><span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Disabled</span><% end %>
+                  <div class="small text-muted text-break"><%= [ client.company_label, client.email ].compact.uniq.without(client.client_name).join(" · ") %></div>
+                </td>
+                <td class="small text-nowrap"><%= client.phone.present? ? phone_link(client.phone) : content_tag(:span, "—", class: "text-muted") %></td>
+                <td><%= @open_counts[client.id] || 0 %></td>
+                <td class="d-none d-md-table-cell small text-muted"><%= (at = @last_ticket_at[client.id]) ? "#{time_ago_in_words(at)} ago" : "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <% if @clients.size == ClientsController::LIMIT %>
+      <p class="small text-muted mt-2">Showing the first <%= ClientsController::LIMIT %>. Search to find others.</p>
+    <% end %>
+  <% else %>
+    <div class="card dash-card empty-state">
+      <i class="fa-solid fa-address-book text-muted"></i>
+      <p class="fw-semibold mb-1"><%= @query.present? ? "No clients match that search." : "No clients yet." %></p>
+      <p class="small text-muted mb-3">Opening a ticket for a new client adds them here.</p>
+      <div><%= link_to "Open a ticket", new_ticket_path, class: "btn btn-primary btn-sm" %></div>
+    </div>
+  <% end %>
+</div>

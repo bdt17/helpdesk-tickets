@@ -6,5 +6,5 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
   # What clients write to us, and their phone numbers.
-  :description, :body, :message, :phone
+  :description, :body, :message, :phone, :staff_notes, :contact_name
 ]

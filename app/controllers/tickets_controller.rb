@@ -22,6 +22,8 @@ class TicketsController < ApplicationController
     @ticket = Ticket.new(TicketTemplate.attributes_for(params[:template], current_user))
     @template = TicketTemplate.find(params[:template])
     authorize @ticket
+    # "Open a ticket for them" on a client's page.
+    @client_email = User.client.active.find_by(id: params[:client_id])&.email if current_user.staff? && params[:client_id].present?
     return unless current_user.ticket_limit_reached?
 
     redirect_to billing_path, alert: ticket_limit_message
@@ -173,6 +175,7 @@ class TicketsController < ApplicationController
     elsif params[:status].present?
       scope = scope.where(status: params[:status])
     end
+    scope = scope.where(user_id: params[:client_id]) if params[:client_id].present? && current_user.staff?
     scope = scope.where(priority: params[:priority]) if params[:priority].present?
     scope = scope.where(category: params[:category]) if params[:category].present?
     if params[:assignee_id] == "none"
