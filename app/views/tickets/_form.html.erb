@@ -10,6 +10,22 @@
     </div>
   <% end %>
 
+  <% if current_user.staff? && !ticket.persisted? %>
+    <div class="form-group mb-3">
+      <%= label_tag :client_email, class: "form-label fw-semibold" do %>
+        Client's email <span class="fw-normal text-muted">(if this is for a client who called)</span>
+      <% end %>
+      <%= email_field_tag :client_email, params[:client_email], class: "form-control", list: "client-emails", autocomplete: "off",
+                          placeholder: "client@example.com", "aria-describedby": "client-email-help" %>
+      <datalist id="client-emails">
+        <% User.client.active.order(:email).limit(500).pluck(:email).each do |email| %><option value="<%= email %>"></option><% end %>
+      </datalist>
+      <div id="client-email-help" class="form-text">
+        They'll be emailed a copy of what you write below. New clients also get a link to set a password. Leave blank for your own ticket.
+      </div>
+    </div>
+  <% end %>
+
   <div class="form-group mb-3">
     <%= f.label :title, "Summary", class: "form-label fw-semibold" %>
     <%= f.text_field :title, class: "form-control", required: true, placeholder: "e.g. Laptop won't connect to the office Wi-Fi",

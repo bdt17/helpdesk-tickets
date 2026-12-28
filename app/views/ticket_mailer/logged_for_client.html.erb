@@ -1,0 +1,28 @@
+<%= render "reply_hint" %>
+<p>Hi <%= @recipient.email %>,</p>
+
+<p>
+  Thanks for getting in touch. We opened ticket <strong>#<%= @ticket.id %> <%= @ticket.title %></strong> for you,
+  so you can follow it and we don't lose track of it.
+</p>
+
+<% if @ticket.description.present? %>
+  <p>Here's what we wrote down:</p>
+  <blockquote style="border-left: 3px solid #e5e7eb; margin: 0 0 16px; padding: 4px 12px; color: #4b5563;"><%= simple_format(h(@ticket.description)) %></blockquote>
+<% end %>
+
+<p>
+  Priority: <strong><%= @ticket.priority.humanize %></strong>. We aim to respond within <%= @response_window %>.
+  You'll get an email when we reply.
+  <% if EmailToTicket.enabled? %>If anything's missing or wrong, just reply to this email.<% end %>
+</p>
+
+<% if @set_password_url %>
+  <%= email_button "Set a password to see your ticket", @set_password_url %>
+  <p style="color: #666; font-size: 0.9em;">
+    We made you a free helpdesk account with this email address. The link works for <%= @valid_for %>. After that,
+    use "Forgot password" on the sign-in page.
+  </p>
+<% else %>
+  <%= email_button "Open your ticket", ticket_url(@ticket) %>
+<% end %>

@@ -15,6 +15,7 @@ class TicketNotifier
     # Confirmation for the person who filed it - skipped when staff file a
     # ticket for themselves, since they already know.
     TicketMailer.received(ticket).deliver_later if actor == ticket.user && !actor.staff?
+    ticket.user.send_ticket_logged(ticket) if ticket.opened_by
   end
 
   def self.comment_posted(comment, actor)

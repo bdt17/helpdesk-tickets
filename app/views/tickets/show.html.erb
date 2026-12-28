@@ -53,7 +53,13 @@
             <span class="avatar"><%= (@ticket.user&.email || "?").first.upcase %></span>
             <div>
               <div class="fw-semibold"><%= @ticket.user&.email || "unknown" %></div>
-              <div class="small text-muted">opened this ticket <%= time_ago_in_words(@ticket.created_at) %> ago</div>
+              <div class="small text-muted">
+                <% if @ticket.opened_by %>
+                  logged by <%= @ticket.opened_by.email %> <%= time_ago_in_words(@ticket.created_at) %> ago
+                <% else %>
+                  opened this ticket <%= time_ago_in_words(@ticket.created_at) %> ago
+                <% end %>
+              </div>
             </div>
           </div>
           <% if @ticket.description.present? %>

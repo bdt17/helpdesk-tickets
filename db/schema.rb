@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_194211) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_210000) do
   create_table "action_mailbox_inbound_emails", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.string "message_id", null: false
@@ -287,6 +287,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_194211) do
     t.text "description"
     t.datetime "due_at"
     t.datetime "escalated_at"
+    t.integer "opened_by_id"
     t.string "priority", default: "medium", null: false
     t.datetime "quote_requested_at"
     t.datetime "quote_sent_at"
@@ -302,6 +303,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_194211) do
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
     t.index ["awaiting_reply_since"], name: "index_tickets_on_awaiting_reply_since"
     t.index ["due_at"], name: "index_tickets_on_due_at"
+    t.index ["opened_by_id"], name: "index_tickets_on_opened_by_id"
     t.index ["swap_ticket_number"], name: "index_tickets_on_swap_ticket_number"
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
@@ -361,6 +363,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_194211) do
   add_foreign_key "ticket_credit_purchases", "organizations"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assignee_id"
+  add_foreign_key "tickets", "users", column: "opened_by_id"
   add_foreign_key "time_entries", "tickets"
   add_foreign_key "time_entries", "users"
   add_foreign_key "users", "organizations"
