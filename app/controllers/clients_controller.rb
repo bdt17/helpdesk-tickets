@@ -49,6 +49,7 @@ class ClientsController < ApplicationController
     @minutes_total = entries.sum(:minutes)
     @minutes_this_month = entries.where(worked_on: Date.current.all_month).sum(:minutes)
     @rating = tickets.average(:satisfaction_rating)&.round(1)
+    @recurring_tickets = @client.recurring_tickets.order(active: :desc, next_on: :asc)
     @teammates = @client.teammates.client.order(:email)
   end
 end

@@ -1,0 +1,54 @@
+<% content_for :title, "Repeating tickets — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Repeating tickets</h1>
+    <p class="text-muted small mb-0">Regular work that opens its own ticket on the day, so it can't be forgotten.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <% if @recurring_tickets.any? %>
+        <div class="card dash-card">
+          <ul class="list-group list-group-flush">
+            <% @recurring_tickets.each do |recurring| %>
+              <li class="list-group-item d-flex justify-content-between align-items-start gap-3 py-3">
+                <div>
+                  <div class="fw-semibold"><%= recurring.title %>
+                    <% unless recurring.active? %><span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Paused</span><% end %>
+                    <% if recurring.active? && recurring.on_hold? %><span class="badge bg-warning-subtle text-warning-emphasis ms-1">On hold: client disabled</span><% end %>
+                  </div>
+                  <div class="small text-muted">
+                    <% if recurring.client %><%= link_to recurring.client.client_name, client_path(recurring.client), class: "text-decoration-none" %> · <% end %>
+                    <%= recurring.frequency_label %><% if recurring.active? && !recurring.on_hold? %> · next on <%= l(recurring.next_on, format: :long) %><% end %>
+                    <% if recurring.assignee %> · <%= recurring.assignee.email %><% end %>
+                  </div>
+                </div>
+                <div class="d-flex gap-1">
+                  <%= link_to edit_recurring_ticket_path(recurring), class: "btn btn-sm btn-light border", "aria-label": "Edit #{recurring.title}" do %>
+                    <i class="fa-solid fa-pen"></i>
+                  <% end %>
+                  <%= button_to recurring_ticket_path(recurring), method: :delete, class: "btn btn-sm btn-light border text-danger", "aria-label": "Delete #{recurring.title}",
+                                form: { data: { turbo_confirm: "Stop and delete \"#{recurring.title}\"? Tickets it already opened stay." } } do %>
+                    <i class="fa-solid fa-trash"></i>
+                  <% end %>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% else %>
+        <div class="card dash-card empty-state">
+          <i class="fa-solid fa-repeat text-muted"></i>
+          <p class="fw-semibold mb-1">Nothing repeating yet</p>
+          <p class="small text-muted mb-0">Try "Check backups" monthly, or "Review security updates" weekly.</p>
+        </div>
+      <% end %>
+    </div>
+    <div class="col-lg-5">
+      <div class="card dash-card">
+        <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-plus text-muted me-1"></i> New repeating ticket</h2></div>
+        <div class="card-body"><%= render "form", recurring_ticket: @recurring_ticket %></div>
+      </div>
+    </div>
+  </div>
+</div>

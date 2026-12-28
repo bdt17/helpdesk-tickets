@@ -61,7 +61,10 @@
             <div>
               <div class="fw-semibold"><%= @ticket.user&.email || "unknown" %></div>
               <div class="small text-muted">
-                <% if @ticket.opened_by %>
+                <% if @ticket.recurring_ticket %>
+                  opened automatically <%= time_ago_in_words(@ticket.created_at) %> ago ·
+                  repeats <%= @ticket.recurring_ticket.frequency_label.downcase %><% if staff %> (<%= link_to "change", edit_recurring_ticket_path(@ticket.recurring_ticket), class: "text-decoration-none" %>)<% end %>
+                <% elsif @ticket.opened_by %>
                   logged by <%= @ticket.opened_by.email %> <%= time_ago_in_words(@ticket.created_at) %> ago
                 <% else %>
                   opened this ticket <%= time_ago_in_words(@ticket.created_at) %> ago

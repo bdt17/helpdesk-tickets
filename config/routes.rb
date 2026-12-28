@@ -45,6 +45,7 @@ Rails.application.routes.draw do
     patch :bulk_update, on: :collection
   end
   resources :clients, only: [ :index, :show, :update ]
+  resources :recurring_tickets, path: "repeating-tickets", except: [ :show, :new ]
   resources :saved_replies, path: "saved-replies", except: [ :show, :new ]
   resources :announcements, only: [ :index, :create, :update, :destroy ]
   get "/agents", to: "agents#index", as: :agents
