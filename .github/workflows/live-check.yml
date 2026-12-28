@@ -1,0 +1,24 @@
+name: Live site check
+
+# Visits the live site like a client would and asks the app if its
+# background work is running (bin/live-check). GitHub emails the owner when
+# a run fails.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+
+jobs:
+  live-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the live site
+        run: ruby bin/live-check

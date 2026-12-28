@@ -21,6 +21,7 @@ Rails.application.routes.draw do
 
   root "home#index"
   get "/health", to: ->(_env) { [ 200, { "Content-Type" => "text/plain" }, [ "OK" ] ] }
+  get "/health/status", to: "health#status", as: :health_status
   get "/home", to: "home#index", as: :home_index
   get "/services", to: "services#index", as: :services
   get "/services/:slug", to: "services#show", as: :service
