@@ -44,6 +44,7 @@ Rails.application.routes.draw do
   resources :leads, only: [ :index, :create, :update ] do
     patch :bulk_update, on: :collection
   end
+  resources :clients, only: [ :index, :show, :update ]
   resources :saved_replies, path: "saved-replies", except: [ :show, :new ]
   resources :announcements, only: [ :index, :create, :update, :destroy ]
   get "/agents", to: "agents#index", as: :agents

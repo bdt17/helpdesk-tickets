@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   create_table "action_mailbox_inbound_emails", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.string "message_id", null: false
@@ -326,6 +326,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "company_name"
+    t.string "contact_name"
     t.datetime "created_at", null: false
     t.string "email"
     t.string "encrypted_password"
@@ -338,10 +340,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.datetime "otp_enabled_at"
     t.integer "otp_last_used_step"
     t.string "otp_secret"
+    t.string "phone"
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
     t.string "role", default: "employee", null: false
+    t.text "staff_notes"
     t.integer "status", default: 1, null: false
     t.string "unlock_token"
     t.datetime "updated_at", null: false

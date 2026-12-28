@@ -191,7 +191,13 @@
           <% end %>
           <dt>Requester</dt>
           <dd class="text-break">
-            <%= @ticket.user&.email || "unknown" %>
+            <% if staff && @ticket.user&.client? %>
+              <%= link_to @ticket.user.client_name, client_path(@ticket.user), class: "text-decoration-none" %>
+              <% unless @ticket.user.client_name == @ticket.user.email %><div class="small text-muted"><%= @ticket.user.email %></div><% end %>
+              <% if @ticket.user.phone.present? %><div class="small"><%= phone_link(@ticket.user.phone) %></div><% end %>
+            <% else %>
+              <%= @ticket.user&.email || "unknown" %>
+            <% end %>
             <% if (org = @ticket.user&.organization&.name.presence) %><div class="small text-muted"><%= org %></div><% end %>
           </dd>
           <dt>Assignee</dt>

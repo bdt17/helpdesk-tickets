@@ -1,7 +1,7 @@
 <% content_for :title, "Tickets — Thomas IT Helpdesk" %>
 
 <% staff = current_user.agent? || current_user.admin? %>
-<% filtered = params.values_at(:q, :status, :priority, :category, :assignee_id).any?(&:present?) %>
+<% filtered = params.values_at(:q, :status, :priority, :category, :assignee_id, :client_id).any?(&:present?) %>
 <div class="container-xxl px-3 px-md-4 py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
@@ -28,6 +28,13 @@
   <% end %>
 
   <%= form_with url: tickets_path, method: :get, local: true, class: "card dash-card filter-bar p-3 mb-4" do %>
+    <% if staff && params[:client_id].present? && (client = User.client.find_by(id: params[:client_id])) %>
+      <%= hidden_field_tag :client_id, client.id, id: nil %>
+      <div class="small mb-2">
+        Only tickets from <%= link_to client.client_name, client_path(client), class: "fw-semibold text-decoration-none" %>
+        · <%= link_to "Show everyone's", tickets_path, class: "text-decoration-none" %>
+      </div>
+    <% end %>
     <div class="row g-2 align-items-end">
       <div class="col-12 col-md-<%= staff ? 3 : 4 %>">
         <%= label_tag :q, "Search", class: "form-label small mb-1" %>

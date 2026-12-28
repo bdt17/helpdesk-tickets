@@ -39,6 +39,34 @@ class User < ApplicationRecord
       !comments.exists? && !time_entries.exists? && !Announcement.exists?(created_by_id: id)
   end
 
+  # Contact details and notes staff keep about a client (ClientsController).
+  # The notes are encrypted at rest and never shown to the client.
+  encrypts :staff_notes
+  normalizes :contact_name, :company_name, :phone, with: ->(value) { value.squish.presence }
+  validates :contact_name, :company_name, length: { maximum: 100 }
+  validates :phone, length: { maximum: 40 }
+  validates :staff_notes, length: { maximum: 5000 }
+
+  # By name, company, email, or phone number however it was typed.
+  scope :search_clients, ->(query) {
+    next all if query.blank?
+
+    digits = query.gsub(/\D/, "")
+    text = "%#{sanitize_sql_like(query.downcase)}%"
+    found = where("LOWER(email) LIKE :text OR LOWER(contact_name) LIKE :text OR LOWER(company_name) LIKE :text", text: text)
+    next found if digits.length < 3
+
+    found.or(where("REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', ''), '.', '') LIKE ?", "%#{digits}%"))
+  }
+
+  def client_name
+    contact_name.presence || company_label || email
+  end
+
+  def company_label
+    company_name.presence || organization&.name.presence
+  end
+
   scope :staff, -> { where(role: [ :agent, :admin ]) }
 
   def staff?

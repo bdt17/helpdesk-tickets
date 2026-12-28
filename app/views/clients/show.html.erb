@@ -1,0 +1,118 @@
+<% content_for :title, "#{@client.client_name} — Thomas IT Helpdesk" %>
+<div class="container-xxl px-3 px-md-4 py-4">
+  <nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><%= link_to "Clients", clients_path, class: "text-decoration-none" %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= @client.client_name %></li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1 text-break"><%= @client.client_name %></h1>
+      <div class="text-muted small">
+        <%= [ @client.company_label, @client.email ].compact.uniq.without(@client.client_name).join(" · ") %>
+        <% if @client.disabled? %><span class="badge bg-secondary ms-1">Disabled</span><% end %>
+        <% if @client.invitation_pending? %><span class="badge bg-light text-secondary border ms-1">Hasn't set a password yet</span><% end %>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <% if @client.phone_was.present? %>
+        <%= phone_link(@client.phone_was, class: "btn btn-outline-primary btn-sm", icon: true) %>
+      <% end %>
+      <% if @client.active? %>
+        <%= link_to new_ticket_path(client_id: @client.id), class: "btn btn-primary btn-sm" do %>
+          <i class="fa-solid fa-plus me-1"></i> Open a ticket for them
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <% open = @by_status.values_at("open", "in_progress").compact.sum %>
+  <div class="row g-3 mb-4">
+    <% [ [ "Open", open, "#{@by_status["waiting"] || 0} waiting on them" ],
+         [ "All tickets", @by_status.values.sum, "since #{l(@client.created_at.to_date, format: :long)}" ],
+         [ "Time this month", TimeEntry.format_minutes(@minutes_this_month), "#{TimeEntry.format_minutes(@minutes_total)} in total" ],
+         [ "Rating", @rating ? "#{@rating}/5" : "—", @rating ? "average from this client" : "no ratings yet" ] ].each do |label, value, sub| %>
+      <div class="col-6 col-xl-3">
+        <div class="stat-tile card h-100"><div class="card-body">
+          <div class="stat-tile__label"><%= label %></div>
+          <div class="stat-tile__value"><%= value %></div>
+          <div class="stat-tile__sub"><%= sub %></div>
+        </div></div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8 order-2 order-lg-1">
+      <div class="card dash-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h2 class="h6 fw-semibold mb-0">Recent tickets</h2>
+          <%= link_to "View all", tickets_path(client_id: @client.id), class: "small text-decoration-none" %>
+        </div>
+        <% if @tickets.any? %>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th>Ticket</th><th>Status</th><th class="d-none d-sm-table-cell">Created</th></tr></thead>
+              <tbody>
+                <% @tickets.each do |ticket| %>
+                  <tr>
+                    <td><%= link_to ticket_path(ticket), class: "text-decoration-none fw-semibold" do %><span class="text-muted fw-normal">#<%= ticket.id %></span> <%= ticket.title %><% end %></td>
+                    <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket_status_label(ticket.status) %></span></td>
+                    <td class="d-none d-sm-table-cell small text-muted text-nowrap"><%= time_ago_in_words(ticket.created_at) %> ago</td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div class="card-body text-muted small">No tickets yet.</div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="col-lg-4 order-1 order-lg-2">
+      <div class="card dash-card mb-4">
+        <div class="card-header"><h2 class="h6 fw-semibold mb-0">Contact and notes</h2></div>
+        <div class="card-body">
+          <%= form_with model: @client, url: client_path(@client), method: :patch, scope: :user do |f| %>
+            <% if @client.errors.any? %>
+              <div class="alert alert-danger small"><%= @client.errors.full_messages.to_sentence %></div>
+            <% end %>
+            <div class="mb-3">
+              <%= f.label :contact_name, "Name", class: "form-label small fw-semibold" %>
+              <%= f.text_field :contact_name, class: "form-control", maxlength: 100, autocomplete: "off" %>
+            </div>
+            <div class="mb-3">
+              <%= f.label :company_name, "Company", class: "form-label small fw-semibold" %>
+              <%= f.text_field :company_name, class: "form-control", maxlength: 100, autocomplete: "off" %>
+            </div>
+            <div class="mb-3">
+              <%= f.label :phone, "Phone", class: "form-label small fw-semibold" %>
+              <%= f.telephone_field :phone, class: "form-control", maxlength: 40, autocomplete: "off" %>
+            </div>
+            <div class="mb-3">
+              <%= f.label :staff_notes, "Private notes", class: "form-label small fw-semibold" %>
+              <%= f.text_area :staff_notes, class: "form-control", rows: 6, maxlength: 5000, "aria-describedby": "notes-help",
+                              placeholder: "Office hours, who approves spending, equipment, how they like to be reached…" %>
+              <div id="notes-help" class="form-text">Only staff see these. Keep passwords in a password manager, not here.</div>
+            </div>
+            <%= f.submit "Save", class: "btn btn-primary btn-sm px-3" %>
+          <% end %>
+        </div>
+      </div>
+
+      <% if @teammates.any? %>
+        <div class="card dash-card">
+          <div class="card-header"><h2 class="h6 fw-semibold mb-0">Same company</h2></div>
+          <ul class="list-group list-group-flush">
+            <% @teammates.each do |mate| %>
+              <li class="list-group-item"><%= link_to mate.client_name, client_path(mate), class: "text-decoration-none" %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
