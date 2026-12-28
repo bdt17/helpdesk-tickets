@@ -1,0 +1,22 @@
+<%= render "reply_hint" %>
+Hi <%= @recipient.email %>,
+
+Thanks for getting in touch. We opened ticket #<%= @ticket.id %> for you: <%= @ticket.title %>
+
+<% if @ticket.description.present? -%>
+Here's what we wrote down:
+
+<%= @ticket.description %>
+
+<% end -%>
+Priority: <%= @ticket.priority.humanize %>. We aim to respond within <%= @response_window %>. You'll get an email when we reply.
+<% if EmailToTicket.enabled? -%>
+If anything's missing or wrong, just reply to this email.
+<% end -%>
+
+<% if @set_password_url -%>
+We made you a free helpdesk account with this email address. Set a password to see your ticket (this link works for <%= @valid_for %>):
+<%= @set_password_url %>
+<% else -%>
+Open your ticket: <%= ticket_url(@ticket) %>
+<% end -%>

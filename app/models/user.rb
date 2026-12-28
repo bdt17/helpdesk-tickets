@@ -16,6 +16,7 @@ class User < ApplicationRecord
   belongs_to :organization, optional: true
   has_many :tickets, dependent: :nullify
   has_many :assigned_tickets, class_name: "Ticket", foreign_key: :assignee_id, dependent: :nullify
+  has_many :logged_tickets, class_name: "Ticket", foreign_key: :opened_by_id, dependent: :nullify
   has_many :comments, dependent: :destroy
   # Deleting a technician removes their logged time too (disable them
   # instead to keep it - see Admin::UsersController).
@@ -27,14 +28,15 @@ class User < ApplicationRecord
   def self.ids_with_history
     [
       Ticket.distinct.pluck(:user_id), Ticket.where.not(assignee_id: nil).distinct.pluck(:assignee_id),
+      Ticket.where.not(opened_by_id: nil).distinct.pluck(:opened_by_id),
       Comment.distinct.pluck(:user_id), TimeEntry.distinct.pluck(:user_id),
       Announcement.where.not(created_by_id: nil).distinct.pluck(:created_by_id)
     ].flatten.compact.to_set
   end
 
   def unused?
-    organization_id.nil? && !tickets.exists? && !assigned_tickets.exists? && !comments.exists? &&
-      !time_entries.exists? && !Announcement.exists?(created_by_id: id)
+    organization_id.nil? && !tickets.exists? && !assigned_tickets.exists? && !logged_tickets.exists? &&
+      !comments.exists? && !time_entries.exists? && !Announcement.exists?(created_by_id: id)
   end
 
   scope :staff, -> { where(role: [ :agent, :admin ]) }
@@ -65,6 +67,24 @@ class User < ApplicationRecord
   # Same idea for staff added at /admin/users (no organization involved).
   def send_staff_invite(inviter)
     UserMailer.staff_invite(self, inviter, start_invitation!).deliver_later
+  end
+
+  # Staff logging a ticket for a client who called: the existing account, or
+  # a new, unsaved client one (random password; they set their own from the
+  # link in the ticket email).
+  def self.find_or_build_client(email)
+    email = email.to_s.strip.downcase
+    find_by(email: email) || begin
+      temp_password = SecureRandom.hex(16)
+      new(email: email, role: :client, password: temp_password, password_confirmation: temp_password)
+    end
+  end
+
+  # To the client a staff member just logged a ticket for. Anyone who hasn't
+  # set a password yet gets a fresh link to do it.
+  def send_ticket_logged(ticket)
+    token = start_invitation! if invitation_pending?
+    TicketMailer.logged_for_client(ticket, token).deliver_later
   end
 
   def reset_password_period_valid?

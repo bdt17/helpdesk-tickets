@@ -28,10 +28,15 @@ class TicketsController < ApplicationController
   end
 
   def create
-    @ticket = current_user.tickets.build(ticket_params)
+    requester = ticket_requester
+    @ticket = Ticket.new(ticket_params.merge(user: requester))
+    @ticket.opened_by = current_user if requester != current_user
     authorize @ticket
 
-    if @ticket.save
+    if (problem = requester_problem(requester))
+      @ticket.errors.add(:base, problem)
+      render :new, status: :unprocessable_entity
+    elsif @ticket.save # also saves a brand-new client, or neither
       TicketNotifier.ticket_created(@ticket, current_user)
       redirect_to ticket_path(@ticket), notice: ticket_created_notice(@ticket)
     else
@@ -112,6 +117,25 @@ class TicketsController < ApplicationController
   end
 
   private
+
+  # Staff can log a ticket for a client who phoned; everyone else files
+  # their own, whatever the form says.
+  def ticket_requester
+    email = params[:client_email].to_s.strip.downcase
+    return current_user if !current_user.staff? || email.blank? || email == current_user.email
+
+    requester = User.find_or_build_client(email)
+    requester.invitation_pending = true if requester.new_record?
+    requester
+  end
+
+  def requester_problem(requester)
+    return if requester == current_user
+    return "#{requester.email} is a staff account. Leave the client email blank for your own tickets." if requester.staff?
+    return "#{requester.email} is disabled. Enable the account on the Users page first." unless requester.active?
+
+    "Client #{requester.errors.full_messages.to_sentence.downcase_first}." if requester.new_record? && requester.invalid?
+  end
 
   # has_many_attached's normal writer (mass-assignment via ticket_params)
   # REPLACES the whole attachment set, which is exactly right for #create
@@ -209,6 +233,10 @@ class TicketsController < ApplicationController
   end
 
   def ticket_created_notice(ticket)
+    if ticket.opened_by
+      extra = ticket.user.invitation_pending? ? " with a link to set their password" : ""
+      return "Ticket ##{ticket.id} opened for #{ticket.user.email}. We've emailed them#{extra}."
+    end
     return "Ticket created." if current_user.staff?
 
     window = Ticket::SLA_WINDOWS.fetch(ticket.priority.to_sym).inspect

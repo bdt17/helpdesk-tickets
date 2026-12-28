@@ -17,6 +17,20 @@ class TicketMailer < ApplicationMailer
     mail(to: @recipient.email, subject: "We received your ticket ##{ticket.id} #{ticket.title}")
   end
 
+  # To a client whose ticket staff logged for them (they phoned, say).
+  # set_password_token is only there for clients with no password yet.
+  def logged_for_client(ticket, set_password_token = nil)
+    @ticket = ticket
+    @recipient = ticket.user
+    @response_window = Ticket::SLA_WINDOWS.fetch(ticket.priority.to_sym).inspect
+    if set_password_token
+      @set_password_url = edit_user_password_url(reset_password_token: set_password_token, invite: 1)
+      @valid_for = User::INVITE_LINK_VALIDITY.inspect
+    end
+
+    mail(to: @recipient.email, subject: "We opened ticket ##{ticket.id} for you: #{ticket.title}")
+  end
+
   # To a staff member someone else just assigned the ticket to.
   def assigned(ticket, recipient, assigner)
     @ticket = ticket
