@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Mondays, 6am Arizona: catches new security notices for the gems we use
+  # even in weeks when nothing changes.
+  schedule:
+    - cron: "0 13 * * 1"
 
 jobs:
   ci:

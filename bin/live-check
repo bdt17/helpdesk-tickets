@@ -1,0 +1,91 @@
+#!/usr/bin/env ruby
+# Checks the live site from outside, changing nothing. Run hourly by
+# .github/workflows/live-check.yml, or by hand: bin/live-check
+# Uses only Ruby's standard library, so it needs no bundle install.
+require "json"
+require "net/http"
+require "socket"
+require "openssl"
+
+SITE = ENV.fetch("SITE_URL", "https://thomasinformationtechnology.com")
+SWAP = ENV.fetch("SWAP_URL", "https://network-swap-app.onrender.com")
+# A deploy or a network blip shouldn't send an alert, so each check gets
+# several tries, spread over about a minute and a half.
+TRIES = Integer(ENV.fetch("TRIES", 4))
+PAUSE = Integer(ENV.fetch("PAUSE", 30))
+CERTIFICATE_DAYS = 14
+
+def request(url, method = Net::HTTP::Get)
+  uri = URI(url)
+  Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 15, read_timeout: 30) do |http|
+    http.request(method.new(uri))
+  end
+end
+
+def page(url, text)
+  response = request(url)
+  raise "answered #{response.code}, not 200" unless response.code == "200"
+  raise "the page is missing #{text.inspect}" unless response.body.dup.force_encoding("UTF-8").include?(text)
+end
+
+CHECKS = {
+  "Home page" => -> { page("#{SITE}/", "Thomas Information Technology") },
+  "Sign-up form" => -> { page("#{SITE}/signup", 'name="user[email]"') },
+  "Sign-in form" => -> { page("#{SITE}/users/sign_in", 'name="user[password]"') },
+  "Help Center" => -> { page("#{SITE}/help", "Help Center") },
+  "Services page" => -> { page("#{SITE}/services", "Managed IT Help Desk") },
+  "Tickets are private" => -> {
+    response = request("#{SITE}/tickets")
+    raise "a signed-out visitor got #{response.code}" unless response.code == "302" && response["Location"].to_s.include?("sign_in")
+  },
+  "Incoming email is on and refuses fakes" => -> {
+    code = request("#{SITE}/webhooks/resend", Net::HTTP::Post).code
+    raise "an unsigned message got #{code}, not 401" unless code == "401"
+  },
+  "Behind the scenes" => -> {
+    response = request("#{SITE}/health/status")
+    results = JSON.parse(response.body)
+    failing = results.reject { |_, ok| ok }.keys
+    raise "not working: #{failing.join(', ')}" if failing.any?
+    raise "answered #{response.code}, not 200" unless response.code == "200"
+  },
+  "Security certificate" => -> {
+    uri = URI(SITE)
+    next unless uri.scheme == "https"
+
+    Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 15) do |http|
+      days = ((http.peer_cert.not_after - Time.now) / 86_400).floor
+      raise "expires in #{days} days" if days < CERTIFICATE_DAYS
+    end
+  },
+  "Network Swap app" => -> {
+    code = request("#{SWAP}/up").code
+    raise "answered #{code}, not 200" unless code == "200"
+  }
+}.freeze
+
+failures = {}
+remaining = CHECKS
+TRIES.times do |attempt|
+  sleep PAUSE if attempt.positive?
+  failures = {}
+  remaining.each do |name, check|
+    check.call
+    puts "ok    #{name}"
+  rescue JSON::ParserError
+    failures[name] = "didn't get a proper answer"
+  rescue StandardError => error
+    failures[name] = error.message
+  end
+  break if failures.empty?
+
+  remaining = CHECKS.slice(*failures.keys)
+  puts "Trying again in #{PAUSE}s: #{failures.keys.join(', ')}" if attempt < TRIES - 1
+end
+
+failures.each do |name, problem|
+  puts "FAIL  #{name}: #{problem}"
+  puts "::error title=#{name}::#{problem.gsub(/[\r\n]+/, ' ')}" if ENV["GITHUB_ACTIONS"]
+end
+puts failures.empty? ? "All #{CHECKS.size} checks passed." : "#{failures.size} of #{CHECKS.size} checks failed."
+exit(failures.empty? ? 0 : 1)
