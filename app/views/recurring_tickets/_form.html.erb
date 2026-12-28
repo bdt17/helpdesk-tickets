@@ -1,0 +1,55 @@
+<%= form_with model: recurring_ticket do |f| %>
+  <% if recurring_ticket.errors.any? %>
+    <div class="alert alert-danger small"><%= recurring_ticket.errors.full_messages.to_sentence %></div>
+  <% end %>
+  <div class="mb-3">
+    <%= f.label :title, "Summary", class: "form-label small fw-semibold" %>
+    <%= f.text_field :title, class: "form-control", required: true, maxlength: 200, placeholder: "e.g. Check backups" %>
+  </div>
+  <div class="mb-3">
+    <%= f.label :client_id, "Client", class: "form-label small fw-semibold" %>
+    <%= f.select :client_id, User.client.includes(:organization).sort_by { |c| c.client_name.downcase }.map { |c| [ [ c.client_name, c.email ].uniq.join(" - "), c.id ] },
+                 { include_blank: "None - just for us" }, class: "form-select", "aria-describedby": "recurring-client-help" %>
+    <div id="recurring-client-help" class="form-text">They can see each ticket and its details, and get an email when you resolve it.</div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <%= f.label :frequency, "How often", class: "form-label small fw-semibold" %>
+      <%= f.select :frequency, RecurringTicket::FREQUENCIES.keys.map { |k| [ k.humanize, k ] }, {}, class: "form-select" %>
+    </div>
+    <div class="col-sm-6">
+      <%= f.label :next_on, recurring_ticket.persisted? ? "Next ticket" : "First ticket", class: "form-label small fw-semibold" %>
+      <%= f.date_field :next_on, class: "form-control", required: true %>
+    </div>
+  </div>
+  <div class="mb-3">
+    <%= f.label :description, "Details or checklist", class: "form-label small fw-semibold" %>
+    <%= f.text_area :description, class: "form-control", rows: 5, maxlength: 10_000, placeholder: "What to do each time" %>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-sm-6">
+      <%= f.label :priority, class: "form-label small fw-semibold" %>
+      <%= f.select :priority, Ticket.priorities.keys.map { |p| [ p.humanize, p ] }, {}, class: "form-select" %>
+    </div>
+    <div class="col-sm-6">
+      <%= f.label :category, "Type", class: "form-label small fw-semibold" %>
+      <%= f.select :category, grouped_options_for_select(Ticket.grouped_category_options, recurring_ticket.category), { include_blank: "Not set" }, class: "form-select" %>
+    </div>
+  </div>
+  <div class="mb-3">
+    <%= f.label :assignee_id, "Assign to", class: "form-label small fw-semibold" %>
+    <%= f.collection_select :assignee_id, User.staff.active.order(:email), :id, :email, { include_blank: "Unassigned" }, class: "form-select" %>
+  </div>
+  <% if recurring_ticket.persisted? %>
+    <div class="form-check mb-3">
+      <%= f.check_box :active, class: "form-check-input" %>
+      <%= f.label :active, "On (untick to pause)", class: "form-check-label" %>
+    </div>
+  <% end %>
+  <div class="d-flex justify-content-end gap-2">
+    <% if recurring_ticket.persisted? %>
+      <%= link_to "Cancel", recurring_tickets_path, class: "btn btn-link text-muted text-decoration-none" %>
+    <% end %>
+    <%= f.submit recurring_ticket.persisted? ? "Save changes" : "Set up", class: "btn btn-primary px-4" %>
+  </div>
+<% end %>

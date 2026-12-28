@@ -32,6 +32,8 @@ class Ticket < ApplicationRecord
   belongs_to :assignee, class_name: "User", optional: true
   # Staff who logged it for the client; nil when they opened it themselves.
   belongs_to :opened_by, class_name: "User", optional: true
+  # Set when it opened itself on a schedule.
+  belongs_to :recurring_ticket, optional: true
   has_many :comments, dependent: :destroy
   has_many :time_entries, dependent: :destroy
   has_many_attached :attachments

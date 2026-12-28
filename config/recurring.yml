@@ -30,6 +30,9 @@ production:
   waiting_on_client:
     class: WaitingOnClientJob
     schedule: every hour at minute 40
+  recurring_tickets:
+    class: RecurringTicketsJob
+    schedule: every hour at minute 5
 
 development:
   ticket_escalation_sweep:

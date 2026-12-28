@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_010000) do
   create_table "action_mailbox_inbound_emails", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.string "message_id", null: false
@@ -116,6 +116,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.datetime "updated_at", null: false
     t.index ["stripe_customer_id"], name: "index_organizations_on_stripe_customer_id", unique: true
     t.index ["stripe_subscription_id"], name: "index_organizations_on_stripe_subscription_id", unique: true
+  end
+
+  create_table "recurring_tickets", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "description"
+    t.string "category"
+    t.string "priority", default: "medium", null: false
+    t.string "frequency", default: "monthly", null: false
+    t.date "next_on", null: false
+    t.date "anchor_on", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "client_id"
+    t.integer "assignee_id"
+    t.integer "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active", "next_on"], name: "index_recurring_tickets_on_active_and_next_on"
+    t.index ["assignee_id"], name: "index_recurring_tickets_on_assignee_id"
+    t.index ["client_id"], name: "index_recurring_tickets_on_client_id"
+    t.index ["created_by_id"], name: "index_recurring_tickets_on_created_by_id"
   end
 
   create_table "saved_replies", force: :cascade do |t|
@@ -291,6 +311,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.string "priority", default: "medium", null: false
     t.datetime "quote_requested_at"
     t.datetime "quote_sent_at"
+    t.integer "recurring_ticket_id"
     t.datetime "reply_nudged_at"
     t.datetime "resolved_at"
     t.text "satisfaction_comment"
@@ -306,6 +327,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.index ["awaiting_reply_since"], name: "index_tickets_on_awaiting_reply_since"
     t.index ["due_at"], name: "index_tickets_on_due_at"
     t.index ["opened_by_id"], name: "index_tickets_on_opened_by_id"
+    t.index ["recurring_ticket_id"], name: "index_tickets_on_recurring_ticket_id"
     t.index ["swap_ticket_number"], name: "index_tickets_on_swap_ticket_number"
     t.index ["user_id"], name: "index_tickets_on_user_id"
     t.index ["waiting_since"], name: "index_tickets_on_waiting_since"
@@ -361,6 +383,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   add_foreign_key "announcements", "users", column: "created_by_id"
   add_foreign_key "comments", "tickets"
   add_foreign_key "comments", "users"
+  add_foreign_key "recurring_tickets", "users", column: "assignee_id"
+  add_foreign_key "recurring_tickets", "users", column: "client_id"
+  add_foreign_key "recurring_tickets", "users", column: "created_by_id"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -368,6 +393,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "ticket_credit_purchases", "organizations"
+  add_foreign_key "tickets", "recurring_tickets"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assignee_id"
   add_foreign_key "tickets", "users", column: "opened_by_id"

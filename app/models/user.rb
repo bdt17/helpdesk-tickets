@@ -16,6 +16,9 @@ class User < ApplicationRecord
   belongs_to :organization, optional: true
   has_many :tickets, dependent: :nullify
   has_many :assigned_tickets, class_name: "Ticket", foreign_key: :assignee_id, dependent: :nullify
+  has_many :recurring_tickets, foreign_key: :client_id, dependent: :destroy
+  has_many :created_recurring_tickets, class_name: "RecurringTicket", foreign_key: :created_by_id, dependent: :nullify
+  has_many :assigned_recurring_tickets, class_name: "RecurringTicket", foreign_key: :assignee_id, dependent: :nullify
   has_many :logged_tickets, class_name: "Ticket", foreign_key: :opened_by_id, dependent: :nullify
   has_many :comments, dependent: :destroy
   # Deleting a technician removes their logged time too (disable them
@@ -29,13 +32,15 @@ class User < ApplicationRecord
     [
       Ticket.distinct.pluck(:user_id), Ticket.where.not(assignee_id: nil).distinct.pluck(:assignee_id),
       Ticket.where.not(opened_by_id: nil).distinct.pluck(:opened_by_id),
+      *RecurringTicket.pluck(:client_id, :assignee_id, :created_by_id),
       Comment.distinct.pluck(:user_id), TimeEntry.distinct.pluck(:user_id),
       Announcement.where.not(created_by_id: nil).distinct.pluck(:created_by_id)
     ].flatten.compact.to_set
   end
 
   def unused?
-    organization_id.nil? && !tickets.exists? && !assigned_tickets.exists? && !logged_tickets.exists? &&
+    organization_id.nil? && !recurring_tickets.exists? && !created_recurring_tickets.exists? &&
+      !assigned_recurring_tickets.exists? && !tickets.exists? && !assigned_tickets.exists? && !logged_tickets.exists? &&
       !comments.exists? && !time_entries.exists? && !Announcement.exists?(created_by_id: id)
   end
 
