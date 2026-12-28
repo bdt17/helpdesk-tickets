@@ -64,6 +64,17 @@
     </div>
   <% end %>
 
+  <% if @waiting_count.positive? %>
+    <div class="alert <%= staff ? "alert-light border" : "alert-warning" %> d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <span>
+        <i class="fa-solid fa-hourglass-half me-2"></i>
+        <strong><%= @waiting_count %></strong> ticket<%= "s" unless @waiting_count == 1 %>
+        <%= staff ? "waiting on the client. We'll remind them, and it comes back here if they don't answer." : "waiting for your answer." %>
+      </span>
+      <%= link_to staff ? "See waiting" : "Answer now", tickets_path(status: "waiting"), class: "btn btn-sm btn-outline-#{staff ? 'primary' : 'dark'}" %>
+    </div>
+  <% end %>
+
   <% if @urgent&.any? %>
     <div class="card dash-card border-danger-subtle mb-4">
       <div class="card-header bg-danger-subtle d-flex align-items-center gap-2">
@@ -187,7 +198,7 @@
                 </td>
                 <% if staff %><td class="small text-muted"><%= ticket.user&.email %></td><% end %>
                 <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
-                <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket.status.humanize %></span></td>
+                <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket_status_label(ticket.status) %></span></td>
                 <td class="text-muted small text-end text-nowrap"><%= time_ago_in_words(ticket.created_at) %> ago</td>
               </tr>
             <% end %>

@@ -9,11 +9,18 @@
     </ol>
   </nav>
 
+  <% if @ticket.waiting? && !staff %>
+    <div class="alert alert-warning d-flex gap-2" role="status">
+      <i class="fa-solid fa-reply mt-1"></i>
+      <div><strong>We need your answer to continue.</strong> Reply below and we'll pick it straight back up.</div>
+    </div>
+  <% end %>
+
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
       <h1 class="h3 fw-bold mb-2"><%= @ticket.title %></h1>
       <div class="d-flex flex-wrap gap-2 align-items-center">
-        <span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= @ticket.status.humanize %></span>
+        <span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= ticket_status_label(@ticket.status) %></span>
         <span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %> priority</span>
         <% if @ticket.overdue? %>
           <span class="badge bg-danger-subtle text-danger-emphasis"><i class="fa-solid fa-clock me-1"></i>Overdue</span>
@@ -137,9 +144,17 @@
                             placeholder: staff ? "Reply to the client, or add an internal note…" : "Add details or reply to the support team…" %>
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               <% if staff %>
-                <div class="form-check mb-0">
-                  <%= f.check_box :internal, class: "form-check-input" %>
-                  <%= f.label :internal, "Internal note (hidden from requester)", class: "form-check-label small" %>
+                <div>
+                  <div class="form-check mb-0">
+                    <%= f.check_box :internal, class: "form-check-input" %>
+                    <%= f.label :internal, "Internal note (hidden from requester)", class: "form-check-label small" %>
+                  </div>
+                  <% unless @ticket.waiting? || @ticket.resolved? || @ticket.closed? || @ticket.user.nil? || @ticket.user.staff? %>
+                    <div class="form-check mb-0">
+                      <%= check_box_tag :waiting_on_client, "1", false, class: "form-check-input" %>
+                      <%= label_tag :waiting_on_client, "I need the client's answer (pauses the ticket)", class: "form-check-label small" %>
+                    </div>
+                  <% end %>
                 </div>
               <% else %>
                 <span></span>
@@ -157,7 +172,7 @@
         <div class="card-header"><h2 class="h6 fw-semibold mb-0">Details</h2></div>
         <dl class="detail-list mb-0">
           <dt>Status</dt>
-          <dd><span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= @ticket.status.humanize %></span></dd>
+          <dd><span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= ticket_status_label(@ticket.status) %></span></dd>
           <dt>Priority</dt>
           <dd><span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %></span></dd>
           <dt>Type</dt>

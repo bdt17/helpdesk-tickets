@@ -27,6 +27,9 @@ production:
   unanswered_reply_nudge:
     class: UnansweredReplyNudgeJob
     schedule: every hour at minute 20
+  waiting_on_client:
+    class: WaitingOnClientJob
+    schedule: every hour at minute 40
 
 development:
   ticket_escalation_sweep:

@@ -1,0 +1,7 @@
+The client hasn't answered.
+
+<%= @ticket.user&.email || "The requester" %> hasn't replied on #<%= @ticket.id %> <%= @ticket.title %> in <%= @days %> days, even after a reminder. It's back on your open list.
+
+You could call them, ask again, or mark it resolved.
+
+Open ticket: <%= ticket_url(@ticket) %>

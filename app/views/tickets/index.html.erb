@@ -38,7 +38,7 @@
       </div>
       <div class="col-6 col-md-2">
         <%= label_tag :status, "Status", class: "form-label small mb-1" %>
-        <%= select_tag :status, options_for_select([ [ "Open or in progress", "unresolved" ] ] + Ticket.statuses.keys.map { |s| [ s.humanize, s ] }, params[:status]),
+        <%= select_tag :status, options_for_select([ [ current_user.staff? ? "Open or in progress" : "Not finished yet", "unresolved" ] ] + Ticket.statuses.keys.map { |s| [ ticket_status_label(s), s ] }, params[:status]),
                         include_blank: "Any", class: "form-select form-select-sm" %>
       </div>
       <div class="col-6 col-md-2">
@@ -73,7 +73,7 @@
                     class: "card dash-card bulk-bar p-2 mb-2 d-flex flex-row flex-wrap align-items-center gap-2",
                     data: { controller: "bulk-select", turbo_confirm: "Apply this to the selected tickets?" } do %>
         <span class="small text-muted px-1"><strong data-bulk-select-target="count">0</strong> selected</span>
-        <%= select_tag :status, options_for_select(Ticket.statuses.keys.map { |s| [ s.humanize, s ] }), include_blank: "Set status…", class: "form-select form-select-sm w-auto", "aria-label": "Set status" %>
+        <%= select_tag :status, options_for_select(Ticket.statuses.keys.map { |s| [ ticket_status_label(s), s ] }), include_blank: "Set status…", class: "form-select form-select-sm w-auto", "aria-label": "Set status" %>
         <%= select_tag :assignee_id, options_for_select([ [ "Unassigned", "none" ] ] + User.staff.active.order(:email).map { |u| [ u.email, u.id ] }), include_blank: "Assign to…", class: "form-select form-select-sm w-auto", "aria-label": "Assign to" %>
         <%= submit_tag "Apply", class: "btn btn-sm btn-primary", disabled: true, data: { bulk_select_target: "submit" } %>
       <% end %>
@@ -116,7 +116,7 @@
                     <div class="small text-muted"><%= ticket.user.organization&.name.presence || ticket.user.email %></div>
                   <% end %>
                 </td>
-                <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket.status.humanize %></span></td>
+                <td><span class="badge <%= ticket_status_badge_class(ticket.status) %>"><%= ticket_status_label(ticket.status) %></span></td>
                 <td><span class="badge <%= ticket_priority_badge_class(ticket.priority) %>"><%= ticket.priority.humanize %></span></td>
                 <td class="d-none d-md-table-cell small"><%= ticket.category_label || "—" %></td>
                 <td class="d-none d-lg-table-cell small"><%= ticket.assignee&.email || content_tag(:span, "Unassigned", class: "text-muted fst-italic") %></td>

@@ -102,7 +102,7 @@
       <div class="row g-3">
         <div class="col-md-4">
           <%= f.label :status, class: "form-label small fw-semibold" %>
-          <%= f.select :status, Ticket.statuses.keys.map { |s| [ s.humanize, s ] }, {}, class: "form-select" %>
+          <%= f.select :status, Ticket.statuses.keys.map { |s| [ ticket_status_label(s), s ] }, {}, class: "form-select" %>
         </div>
 
         <div class="col-md-4">

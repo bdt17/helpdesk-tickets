@@ -36,7 +36,7 @@ class Ticket < ApplicationRecord
   has_many :time_entries, dependent: :destroy
   has_many_attached :attachments
 
-  enum :status, { open: "open", in_progress: "in_progress", resolved: "resolved", closed: "closed" }, default: :open
+  enum :status, { open: "open", in_progress: "in_progress", waiting: "waiting", resolved: "resolved", closed: "closed" }, default: :open
   enum :priority, { low: "low", medium: "medium", high: "high", critical: "critical" }, default: :medium
 
   validates :title, presence: true
@@ -78,7 +78,9 @@ class Ticket < ApplicationRecord
   validate :attachments_are_valid, if: -> { attachments.attached? }
 
   scope :unresolved, -> { where.not(status: [ :resolved, :closed ]) }
-  scope :overdue, -> { unresolved.where.not(due_at: nil).where("due_at < ?", Time.current) }
+  # Unresolved and ours to act on: not waiting for the client's answer.
+  scope :with_staff, -> { unresolved.where.not(status: :waiting) }
+  scope :overdue, -> { with_staff.where.not(due_at: nil).where("due_at < ?", Time.current) }
 
   # The category <select> renders include_blank: true (see
   # tickets/_form.html.erb), which submits "" rather than omitting the
@@ -92,11 +94,19 @@ class Ticket < ApplicationRecord
   before_create :consume_extra_ticket_credit
   before_save :set_resolved_at, if: :will_save_change_to_status?
   before_save :clear_escalation_on_reopen, if: :will_save_change_to_status?
-  before_save :set_due_at, if: :will_save_change_to_priority?
+  before_save :pause_deadline_while_waiting, if: :will_save_change_to_status?
+  # On create too: medium is the default, so it never counts as a change.
+  before_save :set_due_at, if: -> { will_save_change_to_priority? || (new_record? && due_at.nil?) }
   after_create_commit :enqueue_ai_categorization, if: -> { category.blank? }
 
   def overdue?
-    due_at.present? && due_at < Time.current && !resolved? && !closed?
+    due_at.present? && due_at < Time.current && !waiting? && !resolved? && !closed?
+  end
+
+  # The client answered, or never did: it's staff's turn again.
+  def back_to_staff!
+    self.status = assignee_id ? :in_progress : :open
+    save!(validate: false)
   end
 
   def rateable?
@@ -178,6 +188,18 @@ class Ticket < ApplicationRecord
     was_closed = %w[resolved closed].include?(old_status)
     reopening = %w[open in_progress].include?(new_status)
     self.escalated_at = nil if was_closed && reopening
+  end
+
+  # The response clock stops while we wait for the client, so the deadline
+  # moves back by however long that took.
+  def pause_deadline_while_waiting
+    if waiting?
+      self.waiting_since = Time.current
+      self.waiting_reminded_at = nil
+    elsif waiting_since
+      self.due_at += Time.current - waiting_since if due_at
+      self.waiting_since = nil
+    end
   end
 
   def set_due_at

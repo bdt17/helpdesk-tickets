@@ -8,6 +8,11 @@ class CommentsController < ApplicationController
     @comment.user = current_user
 
     if @comment.save
+      # "Waiting for the client's answer" box, staff only. Before the email
+      # goes out, so it can say we need a reply.
+      if current_user.staff? && params[:waiting_on_client] == "1" && !(@ticket.resolved? || @ticket.closed?)
+        @ticket.update(status: :waiting)
+      end
       TicketNotifier.comment_posted(@comment, current_user)
       redirect_to ticket_path(@ticket), notice: "Comment added."
     else

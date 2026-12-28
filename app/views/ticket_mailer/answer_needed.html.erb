@@ -1,0 +1,19 @@
+<%= render "reply_hint" %>
+<p>Hi <%= @recipient.email %>,</p>
+
+<p>
+  We're still working on ticket <strong>#<%= @ticket.id %> <%= @ticket.title %></strong>, but we need your answer to continue.
+</p>
+
+<% if @question&.user&.staff? %>
+  <blockquote style="border-left: 3px solid #0984C0; background: #f9fafb; padding: 12px 16px; margin: 0 0 20px; color: #374151; border-radius: 0 6px 6px 0;">
+    <%= simple_format(@question.body.truncate(1000)) %>
+  </blockquote>
+<% end %>
+
+<p>
+  <%= EmailToTicket.enabled? ? "Reply to this email or on the ticket" : "Reply on the ticket" %>, and we'll pick it straight back up.
+  Already sorted? Tell us that too and we'll close it.
+</p>
+
+<%= email_button "Open your ticket", ticket_url(@ticket) %>

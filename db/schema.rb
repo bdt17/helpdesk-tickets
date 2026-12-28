@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
   create_table "action_mailbox_inbound_emails", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.string "message_id", null: false
@@ -300,12 +300,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_210000) do
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "user_id"
+    t.datetime "waiting_reminded_at"
+    t.datetime "waiting_since"
     t.index ["assignee_id"], name: "index_tickets_on_assignee_id"
     t.index ["awaiting_reply_since"], name: "index_tickets_on_awaiting_reply_since"
     t.index ["due_at"], name: "index_tickets_on_due_at"
     t.index ["opened_by_id"], name: "index_tickets_on_opened_by_id"
     t.index ["swap_ticket_number"], name: "index_tickets_on_swap_ticket_number"
     t.index ["user_id"], name: "index_tickets_on_user_id"
+    t.index ["waiting_since"], name: "index_tickets_on_waiting_since"
   end
 
   create_table "time_entries", force: :cascade do |t|

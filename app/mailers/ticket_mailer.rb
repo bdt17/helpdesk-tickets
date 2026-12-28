@@ -63,6 +63,24 @@ class TicketMailer < ApplicationMailer
     mail(to: recipient.email, subject: "⏰ Client is waiting for a reply: ##{ticket.id} #{ticket.title}")
   end
 
+  # To the client: we asked something and haven't heard back.
+  def answer_needed(ticket)
+    @ticket = ticket
+    @recipient = ticket.user
+    @question = ticket.comments.where(internal: false).order(:created_at).last
+
+    mail(to: @recipient.email, subject: "Reminder: we need your answer on ##{ticket.id} #{ticket.title}")
+  end
+
+  # To staff: the client never answered, so it's back on the to-do list.
+  def no_answer(ticket, recipient, days)
+    @ticket = ticket
+    @recipient = recipient
+    @days = days
+
+    mail(to: recipient.email, subject: "No answer from the client: ##{ticket.id} #{ticket.title}")
+  end
+
   def resolved(ticket, recipient)
     @ticket = ticket
     @recipient = recipient
