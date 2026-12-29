@@ -32,7 +32,9 @@ class SiteWatchTest < ActiveJob::TestCase
 
   test "reads the other app's status page" do
     assert_equal FINE, probe(200, '{"database":true,"backups":"off"}')
-    assert_equal [ "has a problem: background jobs and database", nil ], probe(503, '{"database":false,"background_jobs":false,"backups":"off"}')
+    assert_equal [ "has a problem: background jobs have stopped and the database isn't working", nil ], probe(503, '{"database":false,"background_jobs":false,"backups":"off"}')
+    assert_equal [ "has a problem: a background job failed", nil ], probe(503, '{"no_failed_jobs":false}')
+    assert_equal [ "has a problem: something new", nil ], probe(503, '{"something_new":false}')
     assert_equal DOWN, probe(502, "<html>Bad gateway</html>")
     assert_equal [ SiteWatch::DOWN, "It answered with code 200." ], probe(200, "<html>Parked</html>")
     assert_equal SiteWatch::DOWN, SiteWatch.probe("http://127.0.0.1:1/status").first

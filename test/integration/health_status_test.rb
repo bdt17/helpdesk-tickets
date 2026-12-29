@@ -45,4 +45,22 @@ class HealthStatusTest < ActionDispatch::IntegrationTest
     ENV["ACTIVE_STORAGE_ROOT"] = "/proc/nope"
     assert_equal %w[file_storage outgoing_email], failing
   end
+
+  test "backups are only healthy when the latest one worked" do
+    BackupRun.delete_all
+    assert_empty failing
+    assert_equal "off", response.parsed_body["backups"]
+
+    BackupStore.stub(:configured?, true) do
+      assert_empty failing, "just switched on, first run is tonight"
+      BackupRun.create!(created_at: 2.hours.ago, finished_at: 2.hours.ago)
+      assert_empty failing
+      BackupRun.create!(created_at: 1.hour.ago, error: "no such bucket")
+      assert_equal [ "backups" ], failing
+      BackupRun.create!(finished_at: Time.current)
+      assert_empty failing
+      BackupRun.update_all(created_at: 3.days.ago, finished_at: 3.days.ago, error: nil)
+      assert_equal [ "backups" ], failing
+    end
+  end
 end
