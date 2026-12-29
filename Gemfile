@@ -91,4 +91,6 @@ gem "sentry-rails", "~> 7.1"
 
 gem "rotp", "~> 6.4"
 gem "rqrcode", "~> 3.2"
+# Nightly backups to Cloudflare R2, which speaks S3 (see BackupStore).
+gem "aws-sdk-s3", "~> 1.208", require: false
 gem "csv" # billable time export (no longer a default gem from Ruby 3.4)

@@ -54,6 +54,7 @@ Rails.application.routes.draw do
     resources :users, only: [ :index, :create, :update, :destroy ]
   end
   get "/reports", to: "reports#index", as: :reports_index
+  post "/reports/backups", to: "backups#create", as: :backups
   post "/reports/test_email", to: "test_emails#create", as: :test_email
 
   get "/billing", to: "billing#show", as: :billing
