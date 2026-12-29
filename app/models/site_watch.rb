@@ -9,6 +9,17 @@ class SiteWatch < ApplicationRecord
   FAILURES_BEFORE_ALERT = 2
   TIMEOUT = 15
   DOWN = "isn't answering"
+  # Plain words for the status page's names when they're false.
+  PROBLEMS = {
+    "database" => "the database isn't working",
+    "background_jobs" => "background jobs have stopped",
+    "scheduled_jobs" => "scheduled jobs have stopped",
+    "no_failed_jobs" => "a background job failed",
+    "file_storage" => "file storage isn't working",
+    "backups" => "the latest backup failed or is late",
+    "outgoing_email" => "outgoing email isn't set up",
+    "payment_updates" => "payment updates from Stripe aren't set up"
+  }.freeze
   # No check for this long means the result can't be trusted.
   STALE_AFTER = 20.minutes
 
@@ -25,7 +36,7 @@ class SiteWatch < ApplicationRecord
       http.get(uri.request_uri, "User-Agent" => "ThomasIT-SiteWatch")
     end
     results = parse(response.body)
-    failing = results.select { |_, ok| ok == false }.keys.map { |name| name.humanize.downcase }.sort if results
+    failing = results.select { |_, ok| ok == false }.keys.sort.map { |name| PROBLEMS.fetch(name) { name.humanize.downcase } } if results
     return [ "has a problem: #{failing.to_sentence}".first(200), nil ] if failing.present?
     return [ nil, nil ] if results.present? && response.code == "200"
 

@@ -34,8 +34,10 @@ class BackupStore
       BackupRun.succeeded.maximum(:finished_at)
     end
 
-    # A recent good backup, or only just switched on.
+    # The latest try worked and is recent, or backups were only just switched on.
     def current?
+      return false if BackupRun.order(:created_at).last&.error
+
       last = last_backup_at
       last ? last > LATE_AFTER.ago : BackupRun.where(created_at: ...LATE_AFTER.ago).none?
     end

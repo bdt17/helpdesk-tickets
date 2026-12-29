@@ -28,6 +28,10 @@ class BackupsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#backups", /12 rows · 3 files\s+· opened and checked/
     assert_select "#backups", /Didn't finish/
     assert_select "#backups", /Failed: Access Denied/
+    assert_select "li.health-check[data-ok=false]", text: /Nightly backups/
+
+    BackupRun.create!(finished_at: Time.current, bytes: 2048, rows: 12, files: 3, missing_files: 0)
+    get reports_index_url
     assert_select "li.health-check[data-ok=true]", text: /Nightly backups/
   end
 
