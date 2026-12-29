@@ -7,6 +7,43 @@ leads, articles, and the Solid Queue job tables. Uploaded attachments are
 
 Render's docs: https://render.com/docs/postgresql-backups
 
+## Nightly backups to Cloudflare
+
+Every night at 2am Arizona time (or **Back up now** on Reports) the helpdesk
+sends a locked copy of the whole database and any new attachments to a
+private Cloudflare R2 bucket, then downloads the database copy and checks it
+opens. Kept 30 days. Admins are emailed if one fails.
+
+Off until these are set on the `helpdesk-tickets` service in Render:
+
+| Name | Value |
+|---|---|
+| `R2_BUCKET` | A private bucket used only for this, e.g. `helpdesk-backups` |
+| `R2_ENDPOINT` | `https://….r2.cloudflarestorage.com`, nothing after it |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | An R2 token with Object Read & Write on that bucket |
+| `BACKUP_KEY` | 32+ random characters: `openssl rand -hex 24` |
+
+**Keep a copy of `BACKUP_KEY` outside Render.** Nothing opens the backups
+without it. It is also all you need: private notes and staff two-factor
+survive a move to a new server. Backup codes don't, so staff sign in with
+their authenticator app and make new ones.
+
+After changing `BACKUP_KEY`, keep the old one for 30 days, for older backups.
+
+**Restore** into a new, empty database (Shell, on a service with the
+settings above and `DATABASE_URL` pointing at it):
+
+```
+bin/rake backup:list
+bin/rake backup:restore                        # the newest
+bin/rake "backup:restore[backups/NAME.hdbackup]"   # or a particular one
+```
+
+It refuses to touch a database that already has data unless you add
+`FORCE=1` and type YES.
+
+The sections below cover Render's own copies.
+
 ## 1. Check what protection you have (do this once)
 
 1. https://dashboard.render.com → open the **PostgreSQL** database the

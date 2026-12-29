@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_020000) do
   create_table "action_mailbox_inbound_emails", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.string "message_id", null: false
@@ -70,6 +70,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_010000) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_articles_on_slug", unique: true
+  end
+
+  create_table "backup_runs", force: :cascade do |t|
+    t.string "key"
+    t.bigint "bytes"
+    t.integer "rows"
+    t.integer "files"
+    t.integer "missing_files"
+    t.datetime "finished_at"
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "comments", force: :cascade do |t|

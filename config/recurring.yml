@@ -33,6 +33,10 @@ production:
   recurring_tickets:
     class: RecurringTicketsJob
     schedule: every hour at minute 5
+  # Does nothing until the R2_* settings and BACKUP_KEY are set.
+  nightly_backup:
+    class: NightlyBackupJob
+    schedule: "0 2 * * * America/Phoenix"
 
 development:
   ticket_escalation_sweep:

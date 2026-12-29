@@ -109,6 +109,8 @@
       </div>
     </div>
 
+    <%= render "backups", runs: @backup_runs, problems: BackupStore.setup_problems %>
+
     <%= render "upsell", upsell: @upsell %>
 
     <% if @profitability %>

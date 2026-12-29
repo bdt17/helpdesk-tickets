@@ -7,7 +7,8 @@
 # Changing SECRET_KEY_BASE (without setting these three env vars to the
 # old derived values first) makes existing 2FA secrets unreadable: every
 # staff member would need their 2FA reset at /admin/users and set it up
-# again. Nothing else is encrypted with these keys.
+# again, and clients' private notes would be lost. Backups don't depend on
+# these keys (see DatabaseBackup).
 Rails.application.config.after_initialize do
   derive = lambda do |purpose|
     Rails.application.key_generator.generate_key("active_record_encryption/#{purpose}", 32).unpack1("H*")

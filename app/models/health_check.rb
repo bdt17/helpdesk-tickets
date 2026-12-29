@@ -1,6 +1,8 @@
 # Is the app really working, not just answering? Used by the System health
 # card on /reports and by /health/status, which bin/live-check reads hourly.
-# /health/status is public, so results are only names and true/false.
+# /health/status is public, so results are only names and true/false, or
+# "off" for backups that aren't switched on (worth seeing, but not an alert
+# every hour).
 class HealthCheck
   # Hourly jobs run at several points in each hour, so two quiet hours means
   # the scheduler has stopped.
@@ -13,12 +15,19 @@ class HealthCheck
       scheduled_jobs: schedule_running?,
       no_failed_jobs: no_recent_failures?,
       file_storage: storage_ready?,
+      backups: backups_status,
       outgoing_email: ENV["SMTP_ADDRESS"].present?
     }
   end
 
   def self.database?
     ActiveRecord::Base.connection.select_value("SELECT 1").present?
+  rescue ActiveRecord::ActiveRecordError
+    false
+  end
+
+  def self.backups_status
+    BackupStore.configured? ? BackupStore.current? : "off"
   rescue ActiveRecord::ActiveRecordError
     false
   end

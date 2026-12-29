@@ -1,0 +1,3 @@
+<p>The helpdesk's backup didn't finish: <strong><%= @problem %></strong></p>
+<p>Earlier backups are still kept. Fix the cause, then press <strong>Back up now</strong> on the Reports page.</p>
+<%= email_button "Open Reports", reports_index_url(anchor: "backups") %>

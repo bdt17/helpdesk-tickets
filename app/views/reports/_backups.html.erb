@@ -1,0 +1,38 @@
+<div class="card dash-card mb-4" id="backups">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h3 class="h6 fw-semibold mb-0"><i class="fa-solid fa-box-archive text-muted me-1"></i> Backups</h3>
+    <% if problems.empty? %>
+      <%= button_to "Back up now", backups_path, class: "btn btn-sm btn-outline-primary" %>
+    <% else %>
+      <span class="badge bg-warning-subtle text-warning-emphasis">Off</span>
+    <% end %>
+  </div>
+  <% if problems.any? %>
+    <div class="card-body small">
+      <p class="mb-1">Nightly backups are off: <%= problems.to_sentence %>.</p>
+      <p class="text-muted mb-0">Set these in Render, under Environment. Until then, the only copies are the ones Render keeps.</p>
+    </div>
+  <% elsif runs.empty? %>
+    <div class="card-body small text-muted">None yet. They run every night at 2am Arizona time.</div>
+  <% end %>
+  <% if runs.any? %>
+    <ul class="list-group list-group-flush small">
+      <% runs.each do |run| %>
+        <li class="list-group-item d-flex justify-content-between flex-wrap gap-2">
+          <span><%= run.created_at.in_time_zone(BusinessHours.time_zone).strftime("%b %-d, %-l:%M %p") %></span>
+          <% if run.error %>
+            <span class="text-danger">Failed: <%= run.error.truncate(200) %></span>
+          <% elsif run.stalled? %>
+            <span class="text-danger">Didn't finish</span>
+          <% elsif run.finished_at %>
+            <span class="text-muted">
+              <%= number_to_human_size(run.bytes) %> · <%= pluralize(run.rows, "row") %> · <%= pluralize(run.files, "file") %><%= " (#{run.missing_files} already lost)" if run.missing_files.to_i.positive? %> · opened and checked ✓
+            </span>
+          <% else %>
+            <span class="text-muted">Running…</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

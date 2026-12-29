@@ -18,6 +18,7 @@ class ReportsController < ApplicationController
     if current_user.admin?
       @revenue = revenue_summary if Plan.billing_enabled?
       @health = system_health
+      @backup_runs = BackupRun.order(created_at: :desc).limit(5)
       @profit_month = params[:month] == "last" ? 1.month.ago.to_date : Date.current
       @profitability = client_profitability(@profit_month.all_month) if Plan.billing_enabled?
       @upsell = upsell_candidates
@@ -111,6 +112,7 @@ class ReportsController < ApplicationController
       "Background jobs running (emails, AI, SLA escalation)" => HealthCheck.jobs_running?,
       "Outgoing email configured (SMTP_ADDRESS)" => ENV["SMTP_ADDRESS"].present?,
       "Attachments on a persistent disk (ACTIVE_STORAGE_ROOT)" => HealthCheck.storage_ready?,
+      "Nightly backups on and up to date" => HealthCheck.backups_status == true,
       "Error alerts enabled (SENTRY_DSN)" => ENV["SENTRY_DSN"].present?,
       "AI categorization enabled (ANTHROPIC_API_KEY)" => TicketCategorizer.configured?
     }.merge(Plan.billing_enabled? ? stripe_health : {})
