@@ -65,11 +65,16 @@ module TicketsHelper
   def urgency_options_for(user)
     allowed = Ticket.priorities.keys
     allowed = allowed.first(allowed.index(user.max_ticket_priority) + 1)
+    return allowed.map { |priority| [ URGENCY_LABELS.fetch(priority), priority ] } unless Plan.reply_times_promised?
+
     allowed.map do |priority|
       window = Ticket::SLA_WINDOWS.fetch(priority.to_sym).inspect
       [ "#{URGENCY_LABELS.fetch(priority)} (response within #{window})", priority ]
     end
   end
+
+  # Deadlines and "overdue" are for staff, unless we promised clients a time.
+  def show_deadlines? = current_user.staff? || Plan.reply_times_promised?
 
   # Clients see "Waiting on you" for what staff call "Waiting on client".
   def ticket_status_label(status)

@@ -115,6 +115,13 @@ class Ticket < ApplicationRecord
     (resolved? || closed?) && satisfaction_rating.nil?
   end
 
+  # What the client is told about when we'll reply.
+  def reply_promise
+    return "We'll reply as soon as we can, most urgent first." unless Plan.reply_times_promised?
+
+    "We aim to respond within #{SLA_WINDOWS.fetch(priority.to_sym).inspect}."
+  end
+
   private
 
   def nilify_blank_category

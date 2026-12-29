@@ -62,6 +62,11 @@ class Plan
     ENV["BILLING_ENABLED"] == "true"
   end
 
+  # Whether clients are told how fast we reply. Only while plans are sold
+  # here: on the free portal, response times come with the client's Network
+  # Swap plan, which this app doesn't know. Staff always see the deadlines.
+  def self.reply_times_promised? = billing_enabled?
+
   def self.retention_coupon_id
     ENV["STRIPE_RETENTION_COUPON"].presence
   end

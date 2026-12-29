@@ -12,7 +12,7 @@
 <% end %>
 
 <p>
-  Priority: <strong><%= @ticket.priority.humanize %></strong>. We aim to respond within <%= @response_window %>.
+  Priority: <strong><%= @ticket.priority.humanize %></strong>. <%= @ticket.reply_promise %>
   You'll get an email when we reply.
   <% if EmailToTicket.enabled? %>If anything's missing or wrong, just reply to this email.<% end %>
 </p>

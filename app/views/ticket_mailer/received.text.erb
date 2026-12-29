@@ -3,7 +3,7 @@ Hi <%= @recipient.email %>,
 
 We've received your ticket #<%= @ticket.id %>: <%= @ticket.title %>
 
-Priority: <%= @ticket.priority.humanize %>. We aim to respond within <%= @response_window %>.
+Priority: <%= @ticket.priority.humanize %>. <%= @ticket.reply_promise %>
 <% unless BusinessHours.open? -%>
 
 We're closed right now, so we'll start on it from <%= BusinessHours.next_opening_phrase %>. Our hours: <%= BusinessHours.description %>.

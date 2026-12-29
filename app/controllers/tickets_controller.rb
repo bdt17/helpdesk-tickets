@@ -243,8 +243,7 @@ class TicketsController < ApplicationController
     end
     return "Ticket created." if current_user.staff?
 
-    window = Ticket::SLA_WINDOWS.fetch(ticket.priority.to_sym).inspect
-    notice = "Ticket ##{ticket.id} received. We aim to respond within #{window} - you'll get an email when we reply."
+    notice = "Ticket ##{ticket.id} received. #{ticket.reply_promise} You'll get an email when we do."
     notice += " We're closed right now, so we'll start on it from #{BusinessHours.next_opening_phrase}." unless BusinessHours.open?
     notice
   end
