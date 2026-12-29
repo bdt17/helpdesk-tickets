@@ -1,4 +1,5 @@
 require "active_support/core_ext/integer/time"
+require_relative "../../lib/site_hosts"
 
 Rails.application.configure do
   # Email-to-ticket (TicketsMailbox): the inbound provider that posts mail
@@ -104,18 +105,8 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Only answer for our own hostnames (blocks Host-header attacks such as
-  # forged password-reset links and DNS rebinding). Allowed: APP_HOST, its
-  # www. form, Render's own *.onrender.com address (Render sets
-  # RENDER_EXTERNAL_HOSTNAME), and anything extra in ALLOWED_HOSTS
-  # (comma-separated) - add a new domain there before pointing it here.
-  app_host = ENV.fetch("APP_HOST", "thomasinformationtechnology.com")
-  config.hosts = [
-    app_host,
-    "www.#{app_host}",
-    ENV["RENDER_EXTERNAL_HOSTNAME"],
-    *ENV.fetch("ALLOWED_HOSTS", "").split(",").map(&:strip)
-  ].compact_blank
+  # Only answer for our own hostnames - see lib/site_hosts.rb.
+  config.hosts = SiteHosts.all
   # Render's health checks don't send our hostname.
   config.host_authorization = { exclude: ->(request) { request.path.in?(%w[/health /up]) } }
 
