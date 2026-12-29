@@ -14,10 +14,10 @@ class ServicePage
     Definition.new(
       slug: "managed-it-help-desk", name: "Managed IT Help Desk", icon: "fa-headset",
       headline: "An IT help desk for your business, without hiring an IT team",
-      summary: "Your staff open a ticket, a real technician picks it up, and you get response times you can hold us to.",
+      summary: "Your staff open a ticket, a real technician picks it up, and everyone can see where it stands.",
       includes: [
         "Ticket tracking so nothing gets lost in an inbox",
-        "Response-time commitments by priority, escalated when missed",
+        "Urgent problems first, with reminders so nothing is forgotten",
         "One place for your whole team to ask for help",
         "A monthly summary of what we fixed for you"
       ]

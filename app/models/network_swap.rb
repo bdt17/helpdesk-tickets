@@ -5,6 +5,10 @@ module NetworkSwap
     ENV.fetch("NETWORK_SWAP_URL", "https://network-swap-app.onrender.com").chomp("/")
   end
 
+  # The support plans we sell: prices, hours included and how fast urgent
+  # work starts. Those promises live there, not on this free portal.
+  def self.pricing_url = "#{base_url}/pricing"
+
   def self.ticket_url(number)
     "#{base_url}/swaps/#{ERB::Util.url_encode(number)}"
   end

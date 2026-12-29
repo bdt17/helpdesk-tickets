@@ -19,6 +19,17 @@ class BillingSwitchTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the public pages promise no response times and send people to the plans we sell" do
+    with_billing_disabled do
+      [ root_url, services_url, service_url("network-support"), service_url("managed-it-help-desk") ].each do |url|
+        get url
+        assert_response :success
+        assert_no_match(/Priority plan|hold us to|fully staffed|\b\d+ (hours|days)\b/, response.body)
+        assert_select "a[href=?]", "https://network-swap-app.onrender.com/pricing"
+      end
+    end
+  end
+
   test "clients get no Billing link, and the billing and cancel pages send them to the dashboard" do
     with_billing_disabled do
       sign_in users(:client)
