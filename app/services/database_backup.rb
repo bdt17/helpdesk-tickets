@@ -4,8 +4,8 @@
 #   DatabaseBackup.verify!(bytes, rows: rows)
 #   DatabaseBackup.restore!(bytes)
 #
-# Every table except background jobs and caches. Attachments are separate
-# (FileBackup); their records are in here.
+# Every table except background jobs, caches and monitoring notes.
+# Attachments are separate (FileBackup); their records are in here.
 #
 # Private notes and two-factor secrets are stored with keys that come from
 # SECRET_KEY_BASE, which only Render has. The backup holds them readable
@@ -15,7 +15,7 @@ class DatabaseBackup
   class Error < StandardError; end
 
   FORMAT = 1
-  SKIP = /\A(schema_migrations|ar_internal_metadata|solid_(queue|cache|cable)_.*|backup_runs)\z/
+  SKIP = /\A(schema_migrations|ar_internal_metadata|solid_(queue|cache|cable)_.*|backup_runs|site_watches)\z/
   # Models with `encrypts` columns, by table.
   ENCRYPTED_MODELS = { "users" => "User" }.freeze
 

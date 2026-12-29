@@ -1,0 +1,4 @@
+<p><strong><%= @name %> <%= @problem %>.</strong></p>
+<p>The helpdesk checks it every 5 minutes, and at least two checks in a row found a problem.<% if @detail %> <%= @detail %><% end %></p>
+<p>Look at the newest entries under Events and Logs in Render. You'll get another email when it's working again.</p>
+<%= email_button "Open Render", "https://dashboard.render.com" %>
