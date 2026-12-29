@@ -113,6 +113,7 @@ class ReportsController < ApplicationController
       "Outgoing email configured (SMTP_ADDRESS)" => ENV["SMTP_ADDRESS"].present?,
       "Attachments on a persistent disk (ACTIVE_STORAGE_ROOT)" => HealthCheck.storage_ready?,
       "Nightly backups on and up to date" => HealthCheck.backups_status == true,
+      "Network Swap is up and healthy (checked every 5 minutes)" => SiteWatch.current&.healthy? || false,
       "Error alerts enabled (SENTRY_DSN)" => ENV["SENTRY_DSN"].present?,
       "AI categorization enabled (ANTHROPIC_API_KEY)" => TicketCategorizer.configured?
     }.merge(Plan.billing_enabled? ? stripe_health : {})

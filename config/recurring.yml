@@ -37,6 +37,10 @@ production:
   nightly_backup:
     class: NightlyBackupJob
     schedule: "0 2 * * * America/Phoenix"
+  # Emails admins if Network Swap stops working (it watches the helpdesk too).
+  site_watch:
+    class: SiteWatchJob
+    schedule: every 5 minutes
 
 development:
   ticket_escalation_sweep:

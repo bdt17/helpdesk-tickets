@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_030000) do
   create_table "action_mailbox_inbound_emails", force: :cascade do |t|
     t.integer "status", default: 0, null: false
     t.string "message_id", null: false
@@ -155,6 +155,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_020000) do
     t.text "body", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "site_watches", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "failures", default: 0, null: false
+    t.string "problem"
+    t.string "detail"
+    t.string "alerted_problem"
+    t.datetime "down_since"
+    t.datetime "checked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_site_watches_on_name", unique: true
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
