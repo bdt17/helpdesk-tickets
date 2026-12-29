@@ -47,7 +47,7 @@
               <% [
                    (Plan.billing_enabled? ? "Pick a support plan, or start with a free account to try us." : "Create a free account - it takes under a minute."),
                    "Your team opens tickets online whenever something breaks.",
-                   "A technician responds within the response time for its urgency and keeps you updated until it's fixed."
+                   "A technician picks it up, most urgent first, and keeps you updated until it's fixed."
                  ].each_with_index do |step, i| %>
                 <div class="step">
                   <span class="step__num"><%= i + 1 %></span>
@@ -62,13 +62,20 @@
       <div class="col-lg-4">
         <div class="card dash-card mb-4">
           <div class="card-header"><h2 class="h6 fw-semibold mb-0"><i class="fa-solid fa-clock text-muted me-1"></i> Response times</h2></div>
+          <% if Plan.billing_enabled? %>
           <dl class="detail-list mb-0">
             <% { "critical" => "Business down", "high" => "Can't work", "medium" => "Something's wrong", "low" => "Questions" }.each do |priority, label| %>
               <dt><%= label %></dt>
               <dd class="fw-semibold"><%= Ticket::SLA_WINDOWS.fetch(priority.to_sym).inspect %></dd>
             <% end %>
           </dl>
-          <div class="card-body pt-0 small text-muted">Maximum first-response times. <%= "Critical response is included with the Priority plan." if Plan.billing_enabled? %></div>
+          <div class="card-body pt-0 small text-muted">Maximum first-response times. Critical response is included with the Priority plan.</div>
+          <% else %>
+          <div class="card-body small">
+            <p class="mb-2">Our monthly plans come with agreed times for urgent problems.</p>
+            <%= link_to "See plans and prices", NetworkSwap.pricing_url, class: "fw-semibold" %>
+          </div>
+          <% end %>
         </div>
 
         <div class="card dash-card">

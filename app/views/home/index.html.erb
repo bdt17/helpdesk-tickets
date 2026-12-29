@@ -1,5 +1,5 @@
 <% content_for :title, "Thomas Information Technology — Managed IT Help Desk#{ServicePage.area_suffix}" %>
-<% content_for :description, "Managed IT help desk for small businesses#{ServicePage.area_suffix}: ticket tracking, real technicians and response times you can hold us to. No in-house IT team required." %>
+<% content_for :description, "Managed IT help desk for small businesses#{ServicePage.area_suffix}: open a ticket online, follow it to the fix and get help from a real person. No in-house IT team required." %>
 <% content_for :head do %>
   <%# Structured data so search engines know this is an IT services business. %>
   <script type="application/ld+json" nonce="<%= content_security_policy_nonce %>">
@@ -24,8 +24,8 @@
           <span class="eyebrow"><i class="fa-solid fa-headset me-1"></i> Managed IT help desk<%= ServicePage.area_suffix %></span>
           <h1 class="display-5 fw-bold mt-3 mb-3">Your team's IT department, without hiring one.</h1>
           <p class="lead text-white-75 mb-4">
-            Thomas Information Technology is a fully staffed help desk for your business: ticket tracking,
-            real technicians, and response times you can hold us to.
+            Thomas Information Technology is the help desk for your business: open a ticket online,
+            get help from a real person, and see where every request stands.
           </p>
           <div class="d-flex flex-wrap gap-2 mb-4">
             <% if user_signed_in? %>
@@ -36,8 +36,8 @@
             <a href="#contact" class="btn btn-outline-light btn-lg px-4">Talk to us first</a>
           </div>
           <ul class="list-unstyled hero-points small mb-0">
-            <li><i class="fa-solid fa-check"></i> Response times you can hold us to</li>
-            <li><i class="fa-solid fa-check"></i> Real technicians, not a chatbot</li>
+            <li><i class="fa-solid fa-check"></i> Follow every request from open to fixed</li>
+            <li><i class="fa-solid fa-check"></i> Real people, not a chatbot</li>
             <% if !Plan.billing_enabled? %>
               <li><i class="fa-solid fa-check"></i> Free to use, no card required</li>
             <% elsif Plan.free_tickets_per_month.positive? %>
@@ -65,7 +65,7 @@
                 <span class="avatar avatar--staff">T</span>
                 <div><div class="small fw-semibold">Thomas IT support</div><div class="small">On it. Your VPN group needs updating, fix going out now.</div></div>
               </div>
-              <div class="hero-mock__sla"><i class="fa-solid fa-clock me-1"></i> Response due within 24 hours</div>
+              <div class="hero-mock__sla"><i class="fa-solid fa-circle-check me-1"></i> You'll get an email with every update</div>
             </div>
           </div>
         </div>
@@ -74,6 +74,9 @@
   </section>
 
   <%# ---------- Response commitments ---------- %>
+  <%# The free portal promises no times of its own: they depend on the client's
+      plan, and the plans are on the Network Swap website. %>
+  <% if Plan.billing_enabled? %>
   <section class="sla-strip">
     <div class="container-xxl px-3 px-md-4">
       <div class="row g-3 text-center">
@@ -87,6 +90,15 @@
       <p class="text-center small text-muted mt-3 mb-0">Maximum first-response times. Critical response is included with the Priority plan.</p>
     </div>
   </section>
+  <% else %>
+  <section class="sla-strip">
+    <div class="container-xxl px-3 px-md-4 text-center">
+      <h2 class="h5 fw-bold mb-2">Need guaranteed response times?</h2>
+      <p class="text-muted mb-3">Our monthly plans include support hours and agreed times for urgent problems, with clear prices.</p>
+      <%= link_to "See plans and prices", NetworkSwap.pricing_url, class: "btn btn-primary px-4 fw-semibold" %>
+    </div>
+  </section>
+  <% end %>
 
   <%# ---------- Services ---------- %>
   <section class="landing-section">
@@ -133,7 +145,7 @@
       <div class="row g-4">
         <% [
              [ "fa-ticket", "Open a ticket", "Describe the problem in the portal and attach screenshots. Pick how urgent it is." ],
-             [ "fa-user-gear", "A technician picks it up", "A real person responds within the response time for its urgency and keeps you updated by email." ],
+             [ "fa-user-gear", "A technician picks it up", "A real person takes your ticket, most urgent first, and keeps you updated by email." ],
              [ "fa-circle-check", "Back to work", "We fix it, confirm with you, and you rate how we did. Everything stays on record." ]
            ].each_with_index do |(icon, title, body), i| %>
           <div class="col-md-4">

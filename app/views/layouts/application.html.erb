@@ -241,6 +241,8 @@
               <li><%= link_to "Help Center", articles_path %></li>
               <% if Plan.billing_enabled? %>
                 <li><%= link_to "Plans & pricing", root_path(anchor: "plans") %></li>
+              <% else %>
+                <li><%= link_to "Plans & prices", NetworkSwap.pricing_url %></li>
               <% end %>
               <li><%= link_to "Contact us", root_path(anchor: "contact") %></li>
               <% unless user_signed_in? %>
