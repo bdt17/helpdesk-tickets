@@ -9,7 +9,7 @@ Here's what we wrote down:
 <%= @ticket.description %>
 
 <% end -%>
-Priority: <%= @ticket.priority.humanize %>. We aim to respond within <%= @response_window %>. You'll get an email when we reply.
+Priority: <%= @ticket.priority.humanize %>. <%= @ticket.reply_promise %> You'll get an email when we reply.
 <% if EmailToTicket.enabled? -%>
 If anything's missing or wrong, just reply to this email.
 <% end -%>

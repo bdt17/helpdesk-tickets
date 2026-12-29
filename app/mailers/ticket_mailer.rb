@@ -8,11 +8,10 @@ class TicketMailer < ApplicationMailer
     mail(to: recipient.email, subject: "#{prefix}New ticket ##{ticket.id} #{ticket.title}")
   end
 
-  # To the person who filed it: we've got it, here's when to expect a reply.
+  # To the person who filed it: we've got it, here's what happens next.
   def received(ticket)
     @ticket = ticket
     @recipient = ticket.user
-    @response_window = Ticket::SLA_WINDOWS.fetch(ticket.priority.to_sym).inspect
 
     mail(to: @recipient.email, subject: "We received your ticket ##{ticket.id} #{ticket.title}")
   end
@@ -22,7 +21,6 @@ class TicketMailer < ApplicationMailer
   def logged_for_client(ticket, set_password_token = nil)
     @ticket = ticket
     @recipient = ticket.user
-    @response_window = Ticket::SLA_WINDOWS.fetch(ticket.priority.to_sym).inspect
     if set_password_token
       @set_password_url = edit_user_password_url(reset_password_token: set_password_token, invite: 1)
       @valid_for = User::INVITE_LINK_VALIDITY.inspect

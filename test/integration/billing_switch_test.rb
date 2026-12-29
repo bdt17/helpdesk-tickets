@@ -43,6 +43,43 @@ class BillingSwitchTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "clients are promised no reply time anywhere, but staff still see deadlines" do
+    with_billing_disabled do
+      times = /\b\d+ (hours|days)\b|Respond by|Overdue|SLA/i
+      client = users(:client)
+      sign_in client
+      get new_ticket_url
+      assert_select "select[name='ticket[priority]'] option", text: "Business down - nobody can work"
+      assert_no_match(/response within|4-hour/, response.body)
+
+      post tickets_url, params: { ticket: { title: "Server down", description: "Everything", priority: "critical" } }
+      assert_match "as soon as we can, most urgent first", flash[:notice]
+      assert_no_match times, flash[:notice]
+      ticket = Ticket.last
+      ticket.update_columns(due_at: 5.hours.ago)
+      [ ticket_url(ticket), dashboard_url ].each do |url|
+        get url
+        assert_response :success
+        assert_select "main", text: /Respond by|Overdue/i, count: 0
+      end
+      assert_select ".stat-tile__label", text: "Waiting on you"
+
+      [ TicketMailer.received(ticket), TicketMailer.logged_for_client(ticket) ].each do |mail|
+        [ mail.text_part, mail.html_part ].each do |part|
+          assert_match "as soon as we can, most urgent first", CGI.unescapeHTML(part.body.to_s)
+          assert_no_match(/respond within/, part.body.to_s)
+        end
+      end
+
+      sign_in users(:admin)
+      [ ticket_url(ticket), dashboard_url ].each do |url|
+        get url
+        assert_select "main", text: /Overdue/
+      end
+      assert_match "respond by", TicketMailer.new_ticket(ticket, users(:admin)).text_part.body.to_s
+    end
+  end
+
   test "clients can file as many tickets as they need, at any urgency" do
     with_billing_disabled do
       client = users(:client)

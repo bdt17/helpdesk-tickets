@@ -35,8 +35,13 @@
        { label: "Open", value: @open_count, icon: "fa-folder-open", tone: "warning",
          link: tickets_path(status: "unresolved"),
          sub: staff ? "#{@unassigned_count} unassigned" : "#{@by_status["in_progress"] || 0} in progress" },
-       { label: "Overdue", value: @overdue.size, icon: "fa-clock", tone: "danger",
-         link: "#overdue", sub: @overdue.any? ? "past response deadline" : "all on schedule" },
+       if show_deadlines?
+         { label: "Overdue", value: @overdue.size, icon: "fa-clock", tone: "danger",
+           link: "#overdue", sub: @overdue.any? ? "past response deadline" : "all on schedule" }
+       else
+         { label: "Waiting on you", value: @waiting_count, icon: "fa-hourglass-half", tone: "danger",
+           link: tickets_path(status: "waiting"), sub: @waiting_count.positive? ? "we need your answer" : "nothing needed" }
+       end,
        { label: "Resolved", value: @by_status["resolved"] || 0, icon: "fa-circle-check", tone: "success",
          link: tickets_path(status: "resolved"), sub: "#{@by_status["closed"] || 0} closed" }
      ] %>
@@ -118,6 +123,7 @@
   <% end %>
 
   <div class="row g-4">
+    <% if show_deadlines? %>
     <div class="col-lg-7" id="overdue">
       <div class="card dash-card h-100">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -151,8 +157,9 @@
         <% end %>
       </div>
     </div>
+    <% end %>
 
-    <div class="col-lg-5">
+    <div class="<%= show_deadlines? ? "col-lg-5" : "col-12" %>">
       <div class="card dash-card h-100">
         <div class="card-header">
           <h5 class="mb-0 h6 fw-semibold">Open Tickets by Priority</h5>

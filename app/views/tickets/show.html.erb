@@ -22,7 +22,7 @@
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <span class="badge <%= ticket_status_badge_class(@ticket.status) %>"><%= ticket_status_label(@ticket.status) %></span>
         <span class="badge <%= ticket_priority_badge_class(@ticket.priority) %>"><%= @ticket.priority.humanize %> priority</span>
-        <% if @ticket.overdue? %>
+        <% if @ticket.overdue? && show_deadlines? %>
           <span class="badge bg-danger-subtle text-danger-emphasis"><i class="fa-solid fa-clock me-1"></i>Overdue</span>
         <% end %>
         <% if @ticket.quote_requested? %>
@@ -207,7 +207,7 @@
           <dd class="text-break"><%= @ticket.assignee&.email || content_tag(:span, "Not assigned yet", class: "text-muted fst-italic") %></dd>
           <dt>Opened</dt>
           <dd><span title="<%= l(@ticket.created_at, format: :long) %>"><%= time_ago_in_words(@ticket.created_at) %> ago</span></dd>
-          <% if @ticket.due_at && !@ticket.resolved_at %>
+          <% if @ticket.due_at && !@ticket.resolved_at && show_deadlines? %>
             <dt>Respond by</dt>
             <dd class="<%= "text-danger fw-semibold" if @ticket.overdue? %>">
               <%= @ticket.due_at.past? ? "Overdue by #{time_ago_in_words(@ticket.due_at)}" : "Within #{distance_of_time_in_words_to_now(@ticket.due_at)}" %>

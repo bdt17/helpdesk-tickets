@@ -28,7 +28,7 @@ class MonthlyClientReport
         filed: filed.count,
         resolved: resolved.count,
         avg_resolution_hours: hours.any? ? (hours.sum / hours.size).round(1) : nil,
-        sla_met_percent: with_sla.any? ? (with_sla.count { |t| t.resolved_at <= t.due_at } * 100.0 / with_sla.size).round : nil,
+        sla_met_percent: Plan.reply_times_promised? && with_sla.any? ? (with_sla.count { |t| t.resolved_at <= t.due_at } * 100.0 / with_sla.size).round : nil,
         csat_average: rated.any? ? rated.average(:satisfaction_rating).round(1).to_f : nil,
         still_open: tickets.unresolved.count,
         technician_minutes: TimeEntry.where(ticket: tickets, worked_on: period).sum(:minutes),
