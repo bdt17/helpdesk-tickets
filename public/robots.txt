@@ -9,4 +9,4 @@ Disallow: /team
 Disallow: /agents
 Disallow: /account
 
-Sitemap: https://thomasinformationtechnology.com/sitemap.xml
+Sitemap: https://support.thomasinformationtechnology.com/sitemap.xml
