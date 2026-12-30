@@ -37,7 +37,7 @@ Paste the two secrets below only into Render.
    inbound" with **Full access** (a sending-only key is not expected to be
    able to read received email).
 3. **Webhook.** Resend -> **Webhooks** -> add
-   `https://thomasinformationtechnology.com/webhooks/resend` with the event
+   `https://support.thomasinformationtechnology.com/webhooks/resend` with the event
    **email.received**. Copy its signing secret (`whsec_...`).
 4. **Render** -> helpdesk-tickets -> Environment, add and save:
    - `ACTION_MAILBOX_INGRESS` = `resend`
