@@ -7,8 +7,8 @@ require "net/http"
 require "socket"
 require "openssl"
 
-SITE = ENV.fetch("SITE_URL", "https://thomasinformationtechnology.com")
-SWAP = ENV.fetch("SWAP_URL", "https://network-swap-app.onrender.com")
+SITE = ENV.fetch("SITE_URL", "https://support.thomasinformationtechnology.com")
+SWAP = ENV.fetch("SWAP_URL", "https://thomasinformationtechnology.com")
 # A deploy or a network blip shouldn't send an alert, so each check gets
 # several tries, spread over about a minute and a half.
 TRIES = Integer(ENV.fetch("TRIES", 4))

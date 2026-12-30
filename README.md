@@ -3,7 +3,7 @@
 A support-ticket helpdesk for Thomas Information Technology, with client
 self-service, team/multi-seat Stripe billing, SLA escalation, and AI
 ticket categorization. Deployed at
-`https://thomasinformationtechnology.com`.
+`https://support.thomasinformationtechnology.com`.
 
 ## Roles
 
