@@ -46,6 +46,25 @@ class HealthStatusTest < ActionDispatch::IntegrationTest
     assert_equal %w[file_storage outgoing_email], failing
   end
 
+  test "jobs that are waiting but never run are a problem, even with a live worker" do
+    waiting = @job.ready_execution
+    waiting.update!(created_at: 5.minutes.ago)
+    assert_empty failing
+    waiting.update!(created_at: 11.minutes.ago)
+    assert_equal [ "background_jobs" ], failing
+    waiting.destroy!
+
+    later = SolidQueue::Job.create!(queue_name: "default", class_name: "WeeklySummaryJob", arguments: {}, scheduled_at: 1.hour.from_now).scheduled_execution
+    assert_empty failing
+    later.update!(scheduled_at: 11.minutes.ago)
+    assert_equal [ "background_jobs" ], failing
+  end
+
+  test "other parts of the job system don't count as a worker" do
+    @process.update!(kind: "Scheduler")
+    assert_equal [ "background_jobs" ], failing
+  end
+
   test "backups are only healthy when the latest one worked" do
     BackupRun.delete_all
     assert_empty failing

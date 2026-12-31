@@ -8,6 +8,10 @@ class HealthCheck
   # the scheduler has stopped.
   SCHEDULE_WINDOW = 2.hours
 
+  # Jobs normally start within seconds. One left this long means nothing is
+  # running them.
+  STUCK_AFTER = 10.minutes
+
   def self.results
     {
       database: database?,
@@ -32,8 +36,12 @@ class HealthCheck
     false
   end
 
+  # A worker's heartbeat can carry on after it has stopped taking jobs, so
+  # also look for jobs that should have started by now.
   def self.jobs_running?
-    SolidQueue::Process.where(last_heartbeat_at: 5.minutes.ago..).exists?
+    SolidQueue::Process.where(kind: "Worker", last_heartbeat_at: 5.minutes.ago..).exists? &&
+      SolidQueue::ReadyExecution.where(created_at: ..STUCK_AFTER.ago).none? &&
+      SolidQueue::ScheduledExecution.where(scheduled_at: ..STUCK_AFTER.ago).none?
   rescue ActiveRecord::ActiveRecordError
     false
   end
