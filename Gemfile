@@ -23,7 +23,9 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 # Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
 gem "solid_cache"
-gem "solid_queue"
+# 1.5+ keeps running jobs after the database has been unreachable; 1.4 stopped
+# for good, and nothing said so (2026-12-30).
+gem "solid_queue", ">= 1.7.2"
 gem "solid_cable"
 
 # Reduces boot times through caching; required in config/boot.rb
